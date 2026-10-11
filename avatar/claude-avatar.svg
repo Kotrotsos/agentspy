@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#F4E9DE"/>
+      <stop offset="100%" stop-color="#E8D5C2"/>
+    </radialGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8956C"/>
+      <stop offset="100%" stop-color="#C96A3F"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D97757"/>
+      <stop offset="100%" stop-color="#B85C3A"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#8A4A2E" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- background disc -->
+  <circle cx="256" cy="256" r="256" fill="url(#bg)"/>
+
+  <!-- twelve-ray starburst halo -->
+  <g transform="translate(256 256)" fill="url(#ray)" opacity="0.95">
+    <g id="r"><rect x="-14" y="-212" width="28" height="78" rx="14"/></g>
+    <use href="#r" transform="rotate(30)"/>
+    <use href="#r" transform="rotate(60)"/>
+    <use href="#r" transform="rotate(90)"/>
+    <use href="#r" transform="rotate(120)"/>
+    <use href="#r" transform="rotate(150)"/>
+    <use href="#r" transform="rotate(180)"/>
+    <use href="#r" transform="rotate(210)"/>
+    <use href="#r" transform="rotate(240)"/>
+    <use href="#r" transform="rotate(270)"/>
+    <use href="#r" transform="rotate(300)"/>
+    <use href="#r" transform="rotate(330)"/>
+  </g>
+
+  <!-- face -->
+  <circle cx="256" cy="256" r="118" fill="url(#face)" filter="url(#soft)"/>
+  <circle cx="256" cy="256" r="118" fill="none" stroke="#F7E6D8" stroke-width="6"/>
+
+  <!-- eyes -->
+  <ellipse cx="216" cy="242" rx="14" ry="20" fill="#2B1A12"/>
+  <ellipse cx="296" cy="242" rx="14" ry="20" fill="#2B1A12"/>
+  <circle cx="221" cy="234" r="5" fill="#FFF4EC"/>
+  <circle cx="301" cy="234" r="5" fill="#FFF4EC"/>
+
+  <!-- cheeks -->
+  <circle cx="196" cy="282" r="12" fill="#F2B9A0" opacity="0.7"/>
+  <circle cx="316" cy="282" r="12" fill="#F2B9A0" opacity="0.7"/>
+
+  <!-- smile -->
+  <path d="M214 292 Q256 328 298 292" fill="none" stroke="#2B1A12" stroke-width="10" stroke-linecap="round"/>
+</svg>
