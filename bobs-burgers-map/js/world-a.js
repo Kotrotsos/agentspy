@@ -91,7 +91,8 @@ function buildBobs() {
   f.prism(0, 9.4, 8, 1.5, -BD, -0.5, Gr, { id: wid });                  // attic gable
   f.slabUV(-0.3, 9.33, 4, 10.98, 0.14, -BD - 0.3, -0.5, C.roof); f.slabUV(4, 10.98, 8.3, 9.33, 0.14, -BD - 0.3, -0.5, C.roof);
   dashes(f, 0.1, 7.9, 0, 10.4, DG, wid, 0, [[0.3, 0, 1.8, 3.5], [1.95, 0.6, 6.05, 3.55], [6.2, 0, 7.6, 3.6], [0.4, 5.3, 3.9, 10.4], [4.4, 6, 7.6, 9.7]]);
-  const fe = Facade(4, -FZ, 'e'), fw = Facade(-4, -FZ - BD, 'w'); dashes(fe, 0.2, BD - 0.2, 0.5, 9.2, DG, wid); dashes(fw, 0.2, BD - 0.2, 0.5, 9.2, DG, wid, 0, [[1.4, 6.8, 2.8, 8.7]]);
+  const fe = Facade(4, -FZ, 'e'), fw = Facade(-4, -FZ - BD, 'w'); dashes(fe, 0.2, BD - 0.2, 0.5, 9.2, DG, wid); dashes(fw, 0.2, BD - 0.2, 0.5, 9.2, DG, wid, 0, [[1.4, 6.8, 2.8, 8.7], [7.7, 6.5, 9.1, 8.5]]);
+  fw.win(7.9, BOB.F2 + 0.9, 1.0, 1.4, { fr: Y, ft: 0.09, my: 1, sill: true, see: true });   // Bob and Linda's bedroom window
   fw.win(1.6, BOB.F2 + 1.15, 1.0, 1.4, { fr: Y, ft: 0.09, my: 1, sill: true, see: true });   // the kitchen sink's window, on the side facing the funeral home
   // cornices: full-width main cornice, taller one over the bay tower
   const cid = f.box(-0.5, 10.7, 9, 0.5, -0.5, 0.6, Y); f.box(-0.3, 10.45, 8.6, 0.25, 0, 0.35, Y, { id: cid });

@@ -41,7 +41,7 @@ function woodChair(x, z, y, ry, col) { // bentwood kitchen chair: round-cornered
 function torchiere(x, z, y) { const id = cyl(x, y, z, 0.17, 0.04, '#8E959B', { seg: 10 }); cyl(x, y, z, 0.02, 1.75, '#8E959B', { seg: 6, id }); addGeo(G.cyl(12, 3.2), M(x, y + 1.86, z, 0.16, 0.24, 0.16), '#A9AFB5', { id }); cyl(x, y + 1.97, z, 0.22, 0.012, '#FFF6C8', { seg: 12, night: '#FFF6C8', emit: 1 }); }
 
 function buildApartment() {
-  INT = 1; const { F1, F2, C2, SX, SN } = BOB, ZJ = -10.7, K = IC, W = o => iwall(Object.assign({ t: 0.1, y0: F2, y1: C2 }, o)), CAS = '#C29A45', GCAS = '#7E9160', DT = F2 + 2.05, WOOD = '#B5603F', DOORC = '#93A572', DP = { panel: '#84975F' };
+  INT = 1; const { F1, F2, C2, SX, SN } = BOB, ZJ = -10.7, K = IC, W = o => iwall(Object.assign({ t: 0.1, y0: F2, y1: C2 }, o)), CAS = '#C29A45', GCAS = '#7E9160', CLO = '#EDE6CC', DT = F2 + 2.05, WOOD = '#B5603F', DOORC = '#93A572', DP = { panel: '#84975F' };
   // ---------- the stairs up from the street door ----------
   ramp(SN, BOB.S1, 3.8, ZJ, 'z', F2, stairY(ZJ)); ramp(SX, ZJ, 3.8, BOB.S0, 'z', stairY(ZJ), F1); const N = 28, run = (BOB.S0 - BOB.S1) / N, rise = (F2 - F1) / N;
   for (let i = 0; i < N; i++) { const z = BOB.S0 - (i + .5) * run, wide = z > ZJ; box(wide ? 3.025 : (SN + 3.8) / 2, F1 + (i + 1) * rise - 0.34, z, wide ? 1.55 : 3.8 - SN, 0.34, run + 0.004, i % 2 ? '#A9743E' : '#9C6A36'); }
@@ -60,24 +60,25 @@ function buildApartment() {
   checker(-3.8, -19.4, -1.55, -17.2, F2, '#F4F1EA', '#8FC6CF', 6); 
   // ---------- partitions (door casings in wood) ----------
   W({ x0: 0.65, x1: 0.65, z0: -11.95, z1: -8.7, ca: K.LV, cb: K.GE }); W({ x0: 0.65, x1: 3.8, z0: -11.95, z1: -11.95, ca: K.LV, cb: K.GE, open: [[0.8, 1.65, F2, DT, GCAS]] });
-  W({ x0: -3.8, x1: 0.65, z0: -13.1, z1: -13.1, ca: K.OR, cb: K.LV }); W({ x0: 0.65, x1: 0.65, z0: -17.15, z1: -13.1, ca: K.OR, cb: K.LV, open: [[-15.6, -14.75, F2, DT, GCAS]] });
+  W({ x0: -3.8, x1: 0.65, z0: -13.1, z1: -13.1, ca: K.OR, cb: K.LV, open: [[-1.05, -0.15, F2, DT, '#B8963A']] }); W({ x0: 0.65, x1: 0.65, z0: -17.15, z1: -13.1, ca: K.OR, cb: K.LV, open: [[-14.15, -13.3, F2, DT, GCAS]] });   // the bedroom opens to the living room and, by the foot of the room, to the hall
   W({ x0: SN - 0.05, x1: SN - 0.05, z0: -13.6, z1: -11.95, ca: K.LV, cb: K.LV, open: [[-13.3, -12.5, F2, DT, GCAS]] }); W({ x0: SN - 0.05, x1: 3.8, z0: -13.6, z1: -13.6, ca: K.LV, cb: K.LV });
-  W({ x0: -3.8, x1: -1.5, z0: -17.15, z1: -17.15, ca: K.BA, cb: K.OR }); W({ x0: -1.5, x1: 0.65, z0: -17.15, z1: -17.15, ca: K.LV, cb: K.OR });
-  W({ x0: -1.5, x1: -1.5, z0: -19.45, z1: -17.15, ca: K.BA, cb: K.LV, open: [[-18.6, -17.8, F2, DT, GCAS]] });
+  W({ x0: -3.8, x1: -1.5, z0: -17.15, z1: -17.15, ca: K.BA, cb: K.OR }); W({ x0: -1.5, x1: 0.65, z0: -17.15, z1: -17.15, ca: CLO, cb: K.OR, open: [[-0.95, -0.15, F2, DT, GCAS]] });
+  W({ x0: -1.5, x1: 0.65, z0: -18.2, z1: -18.2, ca: K.LV, cb: CLO }); W({ x0: 0.65, x1: 0.65, z0: -18.25, z1: -17.15, ca: CLO, cb: K.LV });   // Bob and Linda's built-in closet, between the bathroom and the hall
+  W({ x0: -1.5, x1: -1.5, z0: -19.45, z1: -17.15, ca: K.BA, cb: K.LV, open: [[-19.2, -18.4, F2, DT, GCAS]] });
   W({ x0: -3.8, x1: -1.5, z0: -19.45, z1: -19.45, ca: K.AK, cb: K.BA }); W({ x0: -1.5, x1: 0.45, z0: -19.45, z1: -19.45, ca: K.AK, cb: K.LV, open: [[-1.3, 0.25, F2, F2 + 2.2, GCAS]] });
   W({ x0: 0.45, x1: 0.45, z0: -23.3, z1: -19.8, ca: K.AK, cb: K.TI }); W({ x0: 0.45, x1: 0.45, z0: -19.8, z1: -19.45, ca: K.AK, cb: K.LV });
   W({ x0: 0.45, x1: 1.9, z0: -19.8, z1: -19.8, ca: K.TI, cb: K.LV, open: [[0.6, 1.45, F2, DT, GCAS]] }); W({ x0: 1.9, x1: 3.8, z0: -19.8, z1: -19.8, ca: K.TI, cb: K.LO });
   W({ x0: 1.9, x1: 1.9, z0: -19.8, z1: -17.8, ca: K.LV, cb: K.LO, open: [[-18.75, -18.0, F2, DT, '#7B68B0']] }); W({ x0: 1.9, x1: 3.8, z0: -17.8, z1: -17.8, ca: K.LO, cb: K.LV });
-  door(0.8, F2, -11.95, 0, -1.45, 0.85, 2.05, 'panel', DOORC, DP); door(0.65, F2, -14.75, Math.PI / 2, Math.PI - 0.12, 0.85, 2.05, 'panel', DOORC, DP); door(SN - 0.05, F2, -12.5, Math.PI / 2, Math.PI - 0.12, 0.8, 2.05, 'panel', DOORC, DP);
-  door(-1.5, F2, -17.8, Math.PI / 2, Math.PI - 0.12, 0.8, 2.05, 'panel', DOORC, DP); door(0.6, F2, -19.8, 0, 1.45, 0.85, 2.05, 'panel', DOORC, DP);
+  door(0.8, F2, -11.95, 0, -1.45, 0.85, 2.05, 'panel', DOORC, DP); door(0.65, F2, -13.3, Math.PI / 2, Math.PI - 0.12, 0.85, 2.05, 'panel', DOORC, DP); door(-0.15, F2, -17.15, Math.PI, Math.PI * 1.5 - 0.12, 0.8, 2.05, 'panel', DOORC, DP); door(-1.05, F2, -13.1, 0, Math.PI / 2 - 0.12, 0.9, 2.05, 'panel', '#D9B84A', { panel: '#C9A63A', knob: '#8A6A1C' }); door(SN - 0.05, F2, -12.5, Math.PI / 2, Math.PI - 0.12, 0.8, 2.05, 'panel', DOORC, DP);
+  door(-1.5, F2, -18.4, Math.PI / 2, Math.PI - 0.12, 0.8, 2.05, 'panel', DOORC, DP); door(0.6, F2, -19.8, 0, 1.45, 0.85, 2.05, 'panel', DOORC, DP);
   door(1.9, F2, -18.75, -Math.PI / 2, -0.12, 0.75, 2.05, 'panel', DOORC, DP);
   // railing round the stair opening, with the turned teal balusters seen behind the couch
   { const id = newId(), T2 = '#5F9E96', rx = SN - 0.03; box(rx, F2 + 0.95, -15.0, 0.07, 0.06, 2.8, '#7A4B2A'); for (let z = -13.8; z > -16.35; z -= 0.2) box(rx, F2, z, 0.045, 0.95, 0.045, T2, { id }); for (const z of [-13.68, -16.38]) box(rx, F2, z, 0.1, 1.05, 0.1, '#7A4B2A'); solid(rx - 0.07, -16.42, rx + 0.07, -13.6, F2 - 0.5, F2 + 1.0);
     shelfUnit(Facade(3.8, -13.5, 'w', F2), 0.05, 1.4, 2.0, 4, '#C29A45', ['#F4F1EA', '#BFE3F2', '#E8B9C8', '#B58A55']); room('Closet', SN, -13.55, 3.8, -12.0, F2); }
   // wainscot in the living room and hall
   const WS = '#D6B463', wains = (f, spans, col, cap) => { band(f, 0, 1.12, spans, col || WS, 0.02); band(f, 1.12, 0.07, spans, cap || CAS, 0.04); }, HG = '#A9BF8E';
-  wains(Facade(-3.8, -8.7, 'e', F2), [[0, 4.35]]); wains(Facade(-3.8, -13.05, 's', F2), [[0, 3.9]]); wains(Facade(0.6, -11.9, 'w', F2), [[0, 3.2]]); wains(Facade(0.6, -8.7, 'n', F2), [[0, 1.0], [3.9, 4.4]]);
-  wains(Facade(0.7, -13.15, 'e', F2), [[0, 1.53], [2.52, 3.95]], HG, GCAS); wains(Facade(1.85, -19.75, 'w', F2), [[0, 0.93], [1.82, 1.95]], HG, GCAS); wains(Facade(1.9, -17.75, 's', F2), [[0.05, 1.9]], HG, GCAS); wains(Facade(0.5, -19.75, 's', F2), [[0.02, 0.03], [1.02, 1.35]], HG, GCAS);
+  wains(Facade(-3.8, -8.7, 'e', F2), [[0, 4.35]]); wains(Facade(-3.8, -13.05, 's', F2), [[0, 2.67], [3.73, 3.9]]); wains(Facade(0.6, -11.9, 'w', F2), [[0, 3.2]]); wains(Facade(0.6, -8.7, 'n', F2), [[0, 1.0], [3.9, 4.4]]);
+  wains(Facade(0.7, -13.15, 'e', F2), [[0, 0.08], [1.07, 5.05]], HG, GCAS); wains(Facade(1.85, -19.75, 'w', F2), [[0, 0.93], [1.82, 1.95]], HG, GCAS); wains(Facade(1.9, -17.75, 's', F2), [[0.05, 1.9]], HG, GCAS); wains(Facade(0.5, -19.75, 's', F2), [[0.02, 0.03], [1.02, 1.35]], HG, GCAS);
 
   // ---------- living room: couch under the Big Bob's Diner picture, TV opposite, bookshelf and a yellow door on the far wall ----------
   { const BR = '#9A6A3A', BRd = '#7E5530';
@@ -94,7 +95,7 @@ function buildApartment() {
     cyl(-3.5, F2, -12.82, 0.16, 0.3, '#3F6FA8', { seg: 8, top: 1.2 }); for (let k = 0; k < 4; k++) sph(-3.5 + (k % 2) * 0.12, F2 + 0.6 + k * 0.28, -12.82 + (k % 3) * 0.08, 0.42, 0.34, 0.42, k % 2 ? C.leaf : C.leafD);
     const MG = '#8E1F4E', MGd = '#74183F'; box(-3.15, F2, -9.6, 0.85, 0.4, 0.85, MG); box(-3.5, F2 + 0.4, -9.6, 0.2, 0.55, 0.85, MGd); for (const z of [-10.03, -9.17]) box(-3.15, F2, z, 0.85, 0.62, 0.18, MGd); solid(-3.62, -10.12, -2.72, -9.08, F2, F2 + 0.9);
     const fn = Facade(-3.8, -13.05, 's', F2), bk = fn.box(0.9, 0, 1.2, 2.0, 0, 0.03, '#5B3820'); for (const u of [0.9, 2.05]) fn.box(u, 0, 0.05, 2.0, 0, 0.32, '#6B4226', { id: bk }); fn.box(0.9, 1.97, 1.2, 0.05, 0, 0.34, '#6B4226', { id: bk }); for (let j = 0; j < 4; j++) { fn.box(0.95, 0.12 + j * 0.47, 1.1, 0.04, 0, 0.3, '#8A5A34', { id: bk }); for (let u = 1.0; u < 1.98; u += rr(0.07, 0.11)) fn.box(u, 0.16 + j * 0.47, 0.06, rr(0.28, 0.38), 0.05, 0.26, pick(['#B5382F', '#3F7FD0', '#3FA65A', '#F2C230', '#8A4BC0', '#D98C5F', '#6F7178'])); } { const a = fn.pt(0.9, 0, 0), b2 = fn.pt(2.1, 0, 0.32); solid(a[0], a[2], b2[0], b2[2], F2, F2 + 2.1); }
-    const yd = fn.box(2.75, 0, 0.9, 2.1, 0, 0.04, '#D9B84A'); for (const [u, v, w, h] of [[2.84, 0.15, 0.32, 0.85], [3.24, 0.15, 0.32, 0.85], [2.84, 1.12, 0.32, 0.85], [3.24, 1.12, 0.32, 0.85]]) fn.box(u, v, w, h, 0.04, 0.05, '#C9A63A'); for (const u of [2.67, 3.65]) fn.box(u, 0, 0.08, 2.2, 0, 0.07, '#B8963A', { id: yd }); fn.box(2.67, 2.1, 1.06, 0.1, 0, 0.07, '#B8963A', { id: yd }); fn.box(3.5, 1.0, 0.06, 0.06, 0.05, 0.1, '#8A6A1C');
+    // (the yellow door on this wall is a real one now: it leads into Bob and Linda's room, as on the floor plan)
     const fwl = Facade(-3.8, -8.7, 'e', F2); { const o = fwl.disc(3.0, 1.95, 0, 0.3, 0.04, '#6B4226', { sy: 1.25 }); fwl.disc(3.0, 1.95, 0.04, 0.24, 0.01, '#E8D9A0', { sy: 1.28 }); fwl.sph(2.95, 1.9, 0.06, 0.16, 0.14, 0.02, '#D8342C'); fwl.sph(3.08, 1.98, 0.06, 0.14, 0.13, 0.02, '#F2C230'); } picture(fwl, 3.6, 1.6, 0.4, 0.55, '#6B4226', '#8FCBEA'); picture(fn, 0.25, 1.65, 0.45, 0.4, '#6B4226', '#C9E0B8'); picture(fn, 3.85, 1.7, 0.4, 0.45, '#6B4226', '#D8A0C0');
     // arched display niches either side of the bay, the bay's posts and red curtains
     const fs = Facade(0.6, -8.7, 'n', F2); for (const [u, w] of [[0.14, 0.72], [3.98, 0.4]]) { const nid = fs.box(u, 1.25, w, 1.0, 0, 0.012, '#D2C47A'); fs.disc(u + w / 2, 2.25, 0, w / 2, 0.012, '#D2C47A', { half: 'top', id: nid }); for (const v of [1.25, 1.78]) fs.box(u - 0.04, v, w + 0.08, 0.04, 0, 0.14, '#C2A84A'); fs.cyl(u + w * 0.35, 1.29, 0.07, 0.05, 0.16, '#C8362F', { seg: 8, top: 0.5 }); fs.box(u + w * 0.55, 1.82, 0.14, 0.14, 0.02, 0.1, '#8FC6A8'); }
@@ -114,22 +115,39 @@ function buildApartment() {
     const kid = box(0.95, F2 + 0.72, -10.3, 0.34, 0.09, 1.1, '#2B2B30'); box(0.97, F2 + 0.81, -10.3, 0.22, 0.012, 1.0, '#F4F1EA', { id: kid }); for (let i = 0; i < 7; i++) box(0.92, F2 + 0.822, -10.72 + i * 0.14, 0.12, 0.012, 0.05, '#2B2B30', { id: kid }); for (const z of [-10.75, -9.85]) box(0.95, F2, z, 0.04, 0.72, 0.04, '#6F7178', { id: kid }); solid(0.75, -10.9, 1.15, -9.7, F2, F2 + 0.9);
     const tc = box(1.95, F2, -9.05, 0.8, 0.42, 0.45, '#D8342C'); box(1.95, F2 + 0.42, -9.05, 0.84, 0.05, 0.49, '#B52A24'); solid(1.55, -9.28, 2.35, -8.8, F2, F2 + 0.5);
     room("Gene's room", 0.7, -11.9, 3.8, -8.7, F2); }
-  // ---------- Bob and Linda's room: lavender walls, dark wood bed, green blanket, lamps ----------
-  { bed(-3.75, -16.0, -1.7, -14.3, F2, 'w', '#6B3F22', '#3F5A44', '#E9E6DA'); for (const z of [-16.05, -14.25]) box(-3.74, F2, z, 0.12, 1.25, 0.12, '#5B3820');
-    for (const z of [-16.45, -13.85]) { const id = box(-3.52, F2, z, 0.48, 0.52, 0.5, '#6B3F22'); box(-3.27, F2 + 0.3, z, 0.02, 0.14, 0.34, '#7A4B2A', { id }); cyl(-3.52, F2 + 0.52, z, 0.09, 0.24, '#8E2F45', { seg: 8, top: 0.5 }); cyl(-3.52, F2 + 0.74, z, 0.18, 0.24, '#F0E3B0', { seg: 10, top: 0.6, night: '#FFF6C8', emit: 1 }); solid(-3.76, z - 0.25, -3.28, z + 0.25, F2, F2 + 0.6); }
-    const dr = box(0.33, F2, -16.45, 0.5, 0.95, 1.15, '#6B3F22'); for (let i = 0; i < 3; i++) { box(0.07, F2 + 0.08 + i * 0.29, -16.45, 0.02, 0.24, 1.05, '#7A4B2A'); for (const z of [-16.75, -16.15]) box(0.05, F2 + 0.18 + i * 0.29, z, 0.03, 0.04, 0.04, '#C29A45', { id: dr }); } solid(0.08, -17.05, 0.6, -15.87, F2, F2 + 1);
-    { const fm = Facade(0.6, -17.1, 'w', F2); fm.disc(0.65, 1.6, 0, 0.32, 0.04, '#6B3F22', { sy: 1.35 }); fm.disc(0.65, 1.6, 0.04, 0.27, 0.01, '#BFE3F2', { sy: 1.38 }); }
-    const cl = Facade(-3.8, -13.15, 'n', F2), cid = newId(); for (let i = 0; i < 4; i++) { cl.box(-2.5 + i * 0.55, 0, 0.53, 2.1, 0, 0.04, '#E3DAC0', { id: cid }); cl.box(-2.44 + i * 0.55, 0.15, 0.41, 1.8, 0.04, 0.05, '#D6CCAE'); }
-    box(-2.6, F2, -15.15, 1.5, 0.012, 2.4, '#7A6A9A'); picture(Facade(-3.8, -17.1, 's', F2), 2.4, 1.5, 0.7, 0.55, '#6B3F22', '#C9B38A');
+  // ---------- Bob and Linda's room, from the floor plan: bed on the hallway wall between two nightstands, a dresser on each
+  //            end wall, the window opposite the bed, doors to the hall and the living room, and the built-in closet ----------
+  { const WD = '#6B3F22', WDl = '#7A4B2A';
+    room("Bob and Linda's closet", -1.45, -18.15, 0.6, -17.1, F2);
+    bed(-1.45, -16.15, 0.55, -14.65, F2, 'e', WD, '#3F5A44', '#E9E6DA'); for (const z of [-16.2, -14.6]) box(0.54, F2, z, 0.12, 1.25, 0.12, '#5B3820');
+    for (const z of [-16.38, -14.43]) { const id = box(0.36, F2, z, 0.46, 0.52, 0.42, WD); box(0.12, F2 + 0.3, z, 0.02, 0.14, 0.3, WDl, { id }); box(0.105, F2 + 0.35, z, 0.02, 0.04, 0.05, '#C29A45', { id }); cyl(0.36, F2 + 0.52, z, 0.09, 0.24, '#8E2F45', { seg: 8, top: 0.5 }); cyl(0.36, F2 + 0.74, z, 0.17, 0.24, '#F0E3B0', { seg: 10, top: 0.6, night: '#FFF6C8', emit: 1 }); solid(0.13, z - 0.21, 0.59, z + 0.21, F2, F2 + 0.6); }
+    { const lp = newId(); beam([0.58, F2 + 1.75, -14.85], [0.2, F2 + 1.95, -14.95], 0.035, '#70777E', { id: lp }); beam([0.2, F2 + 1.95, -14.95], [-0.05, F2 + 1.78, -15.0], 0.035, '#70777E', { id: lp }); addGeo(G.cyl(8, 0.5), M(-0.1, F2 + 1.72, -15.02, 0.2, 0.16, 0.2, 0, 0, 0.5), '#8E959B', { id: lp }); }   // the swing-arm lamp over the headboard
+    // tall dresser with the oval mirror, on the wall by the bathroom
+    { const dr = box(-2.475, F2, -16.85, 1.15, 0.95, 0.5, WD); for (let i = 0; i < 3; i++) { box(-2.475, F2 + 0.08 + i * 0.29, -16.59, 1.05, 0.24, 0.02, WDl); for (const x of [-2.78, -2.17]) box(x, F2 + 0.18 + i * 0.29, -16.57, 0.04, 0.04, 0.03, '#C29A45', { id: dr }); } solid(-3.05, -17.1, -1.9, -16.6, F2, F2 + 1);
+      const fm = Facade(-3.8, -17.1, 's', F2); fm.disc(1.325, 1.62, 0, 0.32, 0.04, WD, { sy: 1.35 }); fm.disc(1.325, 1.62, 0.04, 0.27, 0.01, '#BFE3F2', { sy: 1.38 }); box(-2.8, F2 + 0.95, -16.85, 0.26, 0.12, 0.18, '#C98FA8'); cyl(-2.2, F2 + 0.95, -16.9, 0.04, 0.16, '#8FC6CF', { seg: 6 }); }
+    // low dresser on the living-room wall, with Linda's things on top
+    { const dr = box(-2.42, F2, -13.4, 1.35, 0.8, 0.48, WD); for (let i = 0; i < 3; i++) for (const x of [-2.75, -2.09]) { box(x, F2 + 0.07 + i * 0.245, -13.65, 0.6, 0.2, 0.02, WDl); box(x, F2 + 0.15 + i * 0.245, -13.67, 0.05, 0.04, 0.03, '#C29A45', { id: dr }); } solid(-3.1, -13.65, -1.75, -13.15, F2, F2 + 0.9);
+      for (const [x, c2, h] of [[-2.85, '#B77FC8', 0.16], [-2.72, '#E86A8A', 0.11], [-2.6, '#F2C230', 0.14]]) cyl(x, F2 + 0.8, -13.38, 0.035, h, c2, { seg: 6 }); box(-2.05, F2 + 0.8, -13.38, 0.3, 0.1, 0.2, '#8E2F45'); picture(Facade(-3.8, -13.15, 'n', F2), -1.75, 1.35, 0.7, 0.55, WD, '#C9B38A'); }
+    // window in the side wall, opposite the bed
+    { const fwb = Facade(-3.8, -13.15, 'e', F2); fwb.win(1.45, 0.9, 1.0, 1.4, { fr: WDl, ft: 0.08, open: true, my: 1, out: 0.06 }); fwb.box(1.35, 0.83, 1.2, 0.06, 0, 0.16, WDl); curtains(fwb, 1.43, 0.95, 1.04, 1.38, '#8E7FB5', WD); }
+    box(-2.5, F2, -15.2, 1.7, 0.012, 2.3, '#7A6A9A');
+    // the built-in closet: rod and shelf across the back, their clothes on hangers, shoes and boxes
+    { const zc = -17.93, x0 = -1.42, x1 = 0.57, cid = newId(); box((x0 + x1) / 2, F2 + 1.74, zc, x1 - x0, 0.035, 0.035, '#9AA2A9', { id: cid }); box((x0 + x1) / 2, F2 + 1.92, zc, x1 - x0, 0.03, 0.42, '#C9B38A'); for (const x of [x0 + 0.02, x1 - 0.02]) box(x, F2 + 1.6, zc, 0.03, 0.32, 0.36, '#C9B38A', { id: cid });
+      const garb = [['#F4F1EA', 0.72], ['#F4F1EA', 0.72], ['#E9E6DA', 0.74], ['#8E959B', 1.05], ['#70777E', 1.05], ['#F4F1EA', 0.72], ['#3F5A86', 1.0], ['#C8362F', 0.7], ['#D8342C', 0.72], ['#C8362F', 0.7], ['#F2B8C6', 1.15], ['#3F6FA8', 1.0], ['#3F6FA8', 1.0], ['#8E2F45', 0.8], ['#E86A8A', 0.95], ['#F7E948', 0.7], ['#2B2B30', 0.9]];
+      garb.forEach(([c2, h], i) => { const x = x0 + 0.1 + i * (x1 - x0 - 0.2) / (garb.length - 1); box(x, F2 + 1.7 - h, zc, 0.085, h, 0.38 - (i % 3) * 0.03, c2); box(x, F2 + 1.7, zc, 0.012, 0.05, 0.012, '#9AA2A9', { id: cid }); });
+      for (const [x, c2] of [[-1.25, '#B58A55'], [-0.85, '#F4F1EA'], [0.3, '#B58A55']]) box(x, F2 + 1.95, zc, 0.34, rr(0.18, 0.26), 0.3, c2);
+      for (const [x, c2] of [[-1.2, '#5B3820'], [-0.95, '#2B2B30'], [-0.3, '#C8362F'], [0.0, '#F4F1EA'], [0.3, '#5B3820']]) { box(x - 0.06, F2, zc + 0.02, 0.09, 0.08, 0.26, c2); box(x + 0.06, F2, zc + 0.02, 0.09, 0.08, 0.26, c2); }
+      box(-0.6, F2, zc - 0.02, 0.36, 0.26, 0.3, '#C9A55C'); sph(-0.5, C2 - 0.14, -17.6, 0.14, 0.18, 0.14, '#FFF3B0', { night: '#FFF6C8', emit: 1 });
+      solid(-1.45, -18.15, 0.6, -17.72, F2, F2 + 2.1); }
     room("Bob and Linda's room", -3.8, -17.1, 0.6, -13.15, F2); }
   // ---------- bathroom: square tile, claw-foot tub with the shower rack, mauve wall cabinet ----------
   { const Wt = '#F7F5EE', TL = '#F1EEDC', LN = '#CFC9B6';
-    tiles(Facade(-3.8, -17.2, 'e', F2), 0, 2.2, 0, 1.6, TL, LN, 0.2); tiles(Facade(-3.8, -19.4, 's', F2), 0, 2.25, 0, 1.6, TL, LN, 0.2); tiles(Facade(-1.55, -19.4, 'w', F2), 0, 0.75, 0, 1.6, TL, LN, 0.2); tiles(Facade(-1.55, -19.4, 'w', F2), 1.68, 2.2, 0, 1.6, TL, LN, 0.2); tiles(Facade(-1.55, -17.2, 'n', F2), 0, 2.25, 0, 1.6, TL, LN, 0.2);
+    tiles(Facade(-3.8, -17.2, 'e', F2), 0, 2.2, 0, 1.6, TL, LN, 0.2); tiles(Facade(-3.8, -19.4, 's', F2), 0, 2.25, 0, 1.6, TL, LN, 0.2); tiles(Facade(-1.55, -19.4, 'w', F2), 0, 0.13, 0, 1.6, TL, LN, 0.2); tiles(Facade(-1.55, -19.4, 'w', F2), 1.07, 2.2, 0, 1.6, TL, LN, 0.2); tiles(Facade(-1.55, -17.2, 'n', F2), 0, 2.25, 0, 1.6, TL, LN, 0.2);
     const tub = box(-3.38, F2 + 0.16, -18.35, 0.74, 0.5, 1.7, Wt); box(-3.38, F2 + 0.66, -18.35, 0.8, 0.05, 1.76, Wt, { id: tub }); box(-3.38, F2 + 0.63, -18.35, 0.6, 0.02, 1.52, '#BFE3F2'); for (const [a, b] of [[-.28, -.7], [.28, -.7], [-.28, .7], [.28, .7]]) sph(-3.38 + a, F2 + 0.09, -18.35 + b, 0.14, 0.18, 0.14, '#C9D0D6');
     for (const z of [-17.62, -17.5]) { cyl(-3.38, F2 + 0.7, z + 0.02, 0.025, 0.2, C.metal, { seg: 6 }); box(-3.38, F2 + 0.9, z + 0.02, 0.1, 0.03, 0.03, C.metal); } cyl(-3.72, F2 + 0.7, -17.56, 0.02, 1.3, C.metal, { seg: 6 }); addGeo(G.cyl(8, 2.2), M(-3.6, F2 + 2.02, -17.56, 0.1, 0.1, 0.1), C.metal);
     { const fw2 = Facade(-3.8, -17.2, 'e', F2), rk = newId(); for (const v of [1.25, 1.62]) fw2.box(1.35, v, 0.36, 0.02, 0.01, 0.14, C.metal, { id: rk }); for (const u of [1.35, 1.69]) fw2.box(u, 1.25, 0.02, 0.6, 0.01, 0.03, C.metal, { id: rk }); for (const [u, c2] of [[1.4, '#F08A2C'], [1.5, '#7FB85A'], [1.6, '#F4F1EA']]) fw2.cyl(u, 1.27, 0.08, 0.035, 0.2, c2, { seg: 6 }); }
     solid(-3.8, -19.25, -2.98, -17.45, F2, F2 + 0.8);
-    cyl(-2.42, F2, -19.05, 0.2, 0.4, Wt, { seg: 12, top: 1.2 }); box(-2.42, F2 + 0.4, -19.05, 0.38, 0.05, 0.44, Wt); box(-2.42, F2 + 0.4, -19.33, 0.44, 0.48, 0.16, Wt); solid(-2.67, -19.42, -2.17, -18.8, F2, F2 + 0.9);
+    cyl(-2.6, F2, -19.05, 0.2, 0.4, Wt, { seg: 12, top: 1.2 }); box(-2.6, F2 + 0.4, -19.05, 0.38, 0.05, 0.44, Wt); box(-2.6, F2 + 0.4, -19.33, 0.44, 0.48, 0.16, Wt); solid(-2.85, -19.42, -2.35, -18.8, F2, F2 + 0.9);
     const fb = Facade(-3.0, -17.2, 'n', F2); fb.box(-0.9, 0.75, 0.62, 0.16, 0, 0.44, Wt); fb.cyl(-0.59, 0, 0.22, 0.07, 0.75, Wt, { seg: 8 }); for (const u of [-0.72, -0.46]) fb.cyl(u, 0.91, 0.08, 0.02, 0.1, C.metal, { seg: 6 }); picture(fb, -0.9, 1.72, 0.62, 0.7, Wt, '#BFE3F2'); solid(-2.72, -17.66, -2.1, -17.2, F2, F2 + 1);
     const fnb = Facade(-3.8, -19.4, 's', F2), mc = fnb.box(0.95, 1.75, 0.9, 0.62, 0, 0.14, '#B5807F'); for (const u of [0.98, 1.42]) fnb.box(u, 1.78, 0.41, 0.56, 0.14, 0.15, '#A66E6E'); fnb.cyl(1.9, 0.75, 0.06, 0.06, 0.12, '#F4F1EA', { seg: 8, rz: Math.PI / 2 });
     box(-2.3, F2, -18.2, 0.75, 0.012, 0.5, '#E86A8A'); cyl(-2.5, C2 - 0.09, -18.3, 0.2, 0.09, '#FFF3B0', { seg: 12, night: '#FFF6C8', emit: 1 }); room('Bathroom', -3.8, -19.4, -1.55, -17.2, F2); }
@@ -201,7 +219,7 @@ function buildApartment() {
     addGeo(G.cyl(18), M(2.42, F2 + 0.007, -18.36, 0.9, 0.012, 0.66), '#5FA8D8'); addGeo(G.cyl(14), M(2.42, F2 + 0.014, -18.36, 0.5, 0.006, 0.34), '#8FC6EA');
     room("Louise's room", 1.95, -19.75, 3.8, -17.85, F2); }
   // ---------- hallway ----------
-  { const fh = Facade(0.7, -13.15, 'e', F2); for (const [u, c] of [[0.4, '#E8B98A'], [1.0, '#BFE3F2'], [2.9, '#F3D5E6'], [3.5, '#DDEFD2']]) picture(fh, u, 1.5, 0.42, 0.5, '#7A4B2A', c);
+  { const fh = Facade(0.7, -13.15, 'e', F2); for (const [u, c] of [[1.35, '#E8B98A'], [1.95, '#BFE3F2'], [2.9, '#F3D5E6'], [4.2, '#DDEFD2']]) picture(fh, u, 1.5, 0.42, 0.5, '#7A4B2A', c);
     const tb = cyl(1.0, F2 + 0.66, -16.78, 0.26, 0.04, '#5F9E96', { seg: 14 }); cyl(1.0, F2, -16.78, 0.04, 0.66, '#5F9E96', { seg: 8, id: tb }); cyl(1.0, F2, -16.78, 0.16, 0.03, '#5F9E96', { seg: 10, id: tb }); box(1.0, F2 + 0.7, -16.78, 0.2, 0.08, 0.16, '#C8362F'); solid(0.74, -17.04, 1.26, -16.52, F2, F2 + 0.8);
     for (const [x, z] of [[1.2, -14.5], [1.2, -18.5], [-1.6, -10.6], [-1.9, -21.2]]) cyl(x, C2 - 0.09, z, 0.22, 0.09, '#FFF3B0', { seg: 12, night: '#FFF6C8', emit: 1 });
     room('Hallway', 0.7, -17.15, SN, -11.9, F2); room('Hallway', -1.45, -19.75, 1.9, -17.15, F2); room('Hallway', 1.9, -17.75, 3.8, BOB.S1, F2); }
