@@ -19,6 +19,7 @@ street grid, parks, beach, piers and Wonder Wharf.
 - `js/world-f.js`, `js/world-g.js`: the restaurant interior, basement and apartment.
 - `js/world-h.js`, `js/world-i.js`: the generated town, its landmarks and Wonder Wharf.
 - `js/world-j.js`, `js/world-k.js`: Wonder Wharf's rides, stalls and signs. The first holds what the series' own stills show (entrance, game tents, Fun House, the shark, carousel, Queezy Queen, Tickle Boat); the second what the film shows (Mole Hill, Sky Hammer, bandshell, food court, pier stalls) plus rides the fan wiki only names.
+- `js/world-l.js`: the wiring and plumbing on and in Bob's building, placed from stills: the lightbox burger sign over the pavement, the service conduit, gas and electric meters in the side slots, alley poles and the gooseneck vent, the dining room's speaker, TV and outlet conduits, the basement's water heater flue, valves, soil stack and breaker panel.
 - `js/app-render.js`: renderer, shadows and the ink pass. `js/app-ui.js`: cameras, walking and controls.
 
 ## Sources and limits

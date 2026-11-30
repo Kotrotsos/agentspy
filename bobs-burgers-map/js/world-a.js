@@ -117,8 +117,7 @@ function buildBobs() {
     f.box(u + 0.2, 8.6, 0.84, 0.4, 0.12, 0.14, Gr); for (let k = 0; k < 4; k++) f.box(u + 0.26 + k * 0.2, 9.12, 0.09, 0.22, 0.12, 0.14, C.bobYd);
     for (const k of [0.05, 1.05]) f.box(u + k, 5.86, 0.14, 0.24, 0, 0.2, Y);
   }
-  f.box(3.95, 5.45, 0.34, 2.75, 0.15, 0.45, '#B5B5BD'); f.box(4.05, 8.2, 0.14, 0.3, 0, 0.3, '#9A9AA3'); // the grey blade between the windows
-  const pid = newId(); f.box(0.12, 3.5, 0.07, 6.4, 0, 0.07, C.metal, { id: pid }); f.box(0.06, 9.9, 0.2, 0.3, 0, 0.14, C.metal, { id: pid });
+  // the projecting burger sign between the windows and the service conduit on the left edge are built in world-l.js
   // sign and its two spotlights
   const sid = f.box(0.5, 4.05, 7, 1.4, 0, 0.22, C.signR);
   f.sign(0.5, 4.05, 7, 1.4, 0.226, mkTex(7, 1.4, (x, W, H) => {
@@ -138,7 +137,6 @@ function buildBobs() {
   f.win(2.12, 0.86, 3.76, 2.52, { fr: S, ft: 0.12, see: true, glint: true }); f.box(1.95, 0.66, 4.1, 0.1, 0, 0.2, S);
   f.win(6.35, F1, 1.12, 2.77, { fr: C.bobGd, ft: 0.1, open: true }); f.box(6.25, 3.02, 1.32, 0.05, 0, 0.1, C.bobGd); f.win(6.4, 3.14, 1.02, 0.34, { fr: C.bobGd, ft: 0.07, see: true });
   door(3.47, F1, -FZ - 0.06, Math.PI, Math.PI * 1.5 - 0.25, 1.12, 2.75, 'panel', C.doorBr, { panel: C.doorBrD });
-  f.box(6.75, 0.4, 0.07, 0.3, 0, 0.1, C.metal);
   label("Bob's Burgers", 0, 13.2, -FZ, true, -11);
 
   // ---- back of the building, seen from the alley ----

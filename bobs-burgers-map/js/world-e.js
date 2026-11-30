@@ -4,7 +4,7 @@ const WALLS = ['#D98C5F', '#C7A0C9', '#7FB2D9', '#E6CF4E', '#A8423F', '#6FB7A8',
 const TRIMS = ['#F4F1EA', '#F7E7C6', '#F4F1EA', '#5E7386', '#8D6A9A', '#2E7D4F', '#3F63B5'];
 function buildWorld() {
   buildGround(); buildTownGround();
-  buildBobs(); buildBobsInside(); buildApartment(); buildMorts(); buildStore(); buildNorthRow();
+  buildBobs(); buildBobsInside(); buildApartment(); buildBobsServices(); buildMorts(); buildStore(); buildNorthRow();
   buildPestos(); buildStationery(); buildBank(); buildHotel(); buildSouthRow();
   buildWharf(); buildTownLots(); buildWharfRides(); buildWharfMovie(); buildLandmarks(); townTrees(); buildProps(); buildHorizon();
   // the fourteen hand-built places of the core block, by their numbers on the town map

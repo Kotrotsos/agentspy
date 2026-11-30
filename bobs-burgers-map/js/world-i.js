@@ -40,7 +40,11 @@ function ballpark() { // home plate in the corner nearest the avenue and the sea
 }
 function buildWharf() {
   const zA = wz(570), zB = wz(1037), Yc = C.wharfY, XF = -70.6;
-  box(120, -1.6, 120, 3600, 0.4, 3600, C.sea, { night: '#0E2740' });
+  { // the sea is one big sheet under everything, left open under Bob's building so it does not flood the basement; packed earth
+    // fills the ring between that opening and the walls, which is what the basement cutaway shows around the cellar
+    const id = newId(), o = { night: '#0E2740', id }, X0 = -1680, X1 = 1920, hx0 = -4.8, hx1 = 4.8, hz0 = -FZ - BD - 0.8, hz1 = -FZ + 1.5, e = newId();
+    for (const [x0, z0, x1, z1] of [[X0, X0, hx0, X1], [hx1, X0, X1, X1], [hx0, X0, hx1, hz0], [hx0, hz1, hx1, X1]]) box((x0 + x1) / 2, -1.6, (z0 + z1) / 2, x1 - x0, 0.4, z1 - z0, C.sea, o);
+    for (const [x0, z0, x1, z1] of [[hx0, hz0, -4, hz1], [4, hz0, hx1, hz1], [-4, -FZ, 4, hz1], [-4, hz0, 4, -FZ - BD]]) box((x0 + x1) / 2, -2.9, (z0 + z1) / 2, x1 - x0, 2.58, z1 - z0, '#7A7468', { id: e, emit: 0 }); }
   for (const [a, b] of [[zA, -4.6], [4.6, zB]]) { box(XF, CURB, (a + b) / 2, 0.35, 1.7, b - a, Yc); for (let z = a + 3; z < b - 1; z += 6) box(XF, CURB, z, 0.6, 2.0, 0.6, '#E0B030'); solid(XF - 0.3, a, XF + 0.3, b); }
   for (const s of [-1, 1]) { box(XF, CURB, s * 4.6, 1.1, 5.4, 1.1, Yc); box(XF, CURB + 5.4, s * 4.6, 1.4, 0.3, 1.4, '#E0B030'); solid(XF - 0.6, s * 4.6 - 0.6, XF + 0.6, s * 4.6 + 0.6); }
   const tex = mkTex(8.4, 2.6, (x, cw, ch) => { x.fillStyle = Yc; x.fillRect(0, 0, cw, ch); arcText(x, 'WONDER', cw / 2, ch * 2.2, ch * 1.75, ch * 0.34, F.caps, '#D8342C', '#7A1F18'); txt(x, 'WHARF', cw / 2, ch * 0.78, { size: ch * 0.34, fill: '#D8342C', stroke: '#7A1F18', lw: ch * 0.02 }); });
