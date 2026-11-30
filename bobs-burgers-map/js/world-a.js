@@ -80,7 +80,7 @@ function rowHouse(f, W, o) {
 }
 
 /* ---------------- BOB'S BURGERS: exterior dressing. The hollow shell and the rooms are in world-f.js / world-g.js ---------------- */
-const BOB = { F1: CURB, C1: 4.2, F2: 5.9, C2: 9.25, FB: -2.75, SX: 2.25, SN: 2.55, S0: -9.3, S1: -16.4, BZ: -14.0, wid: 0 }; // floor and ceiling heights, stairwell walls (wide at the door, narrow above), stair run, basement front edge
+const BOB = { F1: CURB, C1: 4.2, F2: 5.9, C2: 9.25, FB: -2.75, SX: 2.25, SN: 2.55, S0: -9.3, S1: -16.4, BN: -16.2, wid: 0 }; // floor and ceiling heights, stairwell walls (wide at the door, narrow above), stair run, rear edge of the basement
 const stairY = z => BOB.F1 + (BOB.S0 - z) * (BOB.F2 - BOB.F1) / (BOB.S0 - BOB.S1);
 function frameRect(f, u, v, w, h, hu, hv, hw, hh, d0, d1, color, o) { // slab with a rectangular hole
   f.box(u, v, w, hv - v, d0, d1, color, o); f.box(u, hv + hh, w, v + h - hv - hh, d0, d1, color, o); f.box(u, hv, hu - u, hh, d0, d1, color, o); f.box(hu + hw, hv, u + w - hu - hw, hh, d0, d1, color, o);
@@ -135,13 +135,13 @@ function buildBobs() {
   fd.signs.push({ x: 0.3, y: 1.2, w: 0.56, h: 0.24, def: mkTex(0.56, 0.24, (x, W, H) => { plate(x, W, H, '#FFFFFF', C.signR, H * 0.1); txt(x, 'OPEN', W / 2, H * 0.55, { size: H * 0.62, fill: C.signR, fam: F.ui, weight: 700 }); }) });
   f.win(2.12, 0.86, 3.76, 2.52, { fr: S, ft: 0.12, see: true, glint: true }); f.box(1.95, 0.66, 4.1, 0.1, 0, 0.2, S);
   f.win(6.35, F1, 1.12, 2.77, { fr: C.bobGd, ft: 0.1, open: true }); f.box(6.25, 3.02, 1.32, 0.05, 0, 0.1, C.bobGd); f.win(6.4, 3.14, 1.02, 0.34, { fr: C.bobGd, ft: 0.07, see: true });
-  door(3.47, F1, -FZ - 0.06, Math.PI, Math.PI / 2 + 0.12, 1.12, 2.75, 'panel', C.doorBr, { panel: C.doorBrD });
+  door(3.47, F1, -FZ - 0.06, Math.PI, Math.PI * 1.5 - 0.25, 1.12, 2.75, 'panel', C.doorBr, { panel: C.doorBrD });
   f.box(6.75, 0.4, 0.07, 0.3, 0, 0.1, C.metal);
   label("Bob's Burgers", 0, 13.2, -FZ, true, -11);
 
   // ---- back of the building, seen from the alley ----
   const b = Facade(4, -FZ - BD, 'n'); dashes(b, 0.1, 7.9, 0, 10.6, DG, wid, 0, [[0.8, 0, 2.1, 2.6], [0.8, 6.1, 2.1, 8.6], [5.4, 6.1, 6.7, 8.6]]);
-  b.win(0.95, F1, 1.0, 2.2, { fr: Y, ft: 0.1, open: true }); door(2.05, F1, -FZ - BD + 0.06, 0, -1.45, 1.0, 2.2, 'panel', C.doorBr, { panel: C.doorBrD, rows: 2, cols: 1 });
+  b.win(0.95, F1, 1.0, 2.2, { fr: Y, ft: 0.1, open: true }); door(2.05, F1, -FZ - BD + 0.06, 0, -1.45, 1.0, 2.2, 'panel', '#7E8794', { panel: '#6C7582', rows: 2, cols: 1 });
   for (const u of [0.95, 5.55]) b.win(u, 6.3, 1.0, 2.1, { fr: Y, my: 1, sill: true, see: true });
   const bal = newId(); b.box(5.2, 5.55, 1.7, 0.12, 0, 0.9, Y, { id: bal });
   for (const u of [5.2, 6.84]) b.box(u, 5.67, 0.06, 0.8, 0.84, 0.9, Y, { id: bal }); b.box(5.2, 6.44, 1.7, 0.06, 0.84, 0.9, Y, { id: bal });

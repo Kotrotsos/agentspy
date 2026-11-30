@@ -183,7 +183,7 @@ function glass(f, u, v, w, h, d, glint) {
 }
 function floorAt(x0, z0, x1, z1, y, color, o) { FLOORS.push({ x0, z0, x1, z1, y }); return color ? box((x0 + x1) / 2, y - 0.1, (z0 + z1) / 2, x1 - x0, 0.1, z1 - z0, color, o) : 0; }
 const ramp = (x0, z0, x1, z1, axis, y0, y1) => FLOORS.push({ x0, z0, x1, z1, axis, y0, y1 }); // y0 at the low coordinate, y1 at the high one
-const room = (name, x0, z0, x1, z1, y) => ROOMS.push({ name, x0, z0, x1, z1, y });
+const room = (name, x0, z0, x1, z1, y, y2) => ROOMS.push({ name, x0, z0, x1, z1, y, y2 }); // y2: the room spans heights y..y2 (stairs)
 /* Wall along x or z. Two skins, so each side takes its room's paint: `ca` faces north/west, `cb` south/east.
    open: [from, to, bottom, top, casingColour?] holes along the wall; holes that start above knee height stay solid. */
 function iwall(o) {

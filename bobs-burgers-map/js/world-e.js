@@ -58,4 +58,4 @@ function groundAt(x, z, y) {
   for (const f of FLOORS) if (x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) { const h = f.axis ? f.y0 + (f.y1 - f.y0) * (f.axis === 'x' ? (x - f.x0) / (f.x1 - f.x0) : (z - f.z0) / (f.z1 - f.z0)) : f.y; if (h <= lim && h > best) best = h; }
   return best > -1e8 ? best : y;
 }
-const roomAt = (x, z, y) => ROOMS.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1 && (r.y === null ? y > BOB.F1 + 0.3 && y < BOB.F2 - 0.05 || z > -12.9 && y < BOB.F2 - 0.05 : Math.abs(y - r.y) < 1.2));
+const roomAt = (x, z, y) => ROOMS.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1 && (r.y === null ? y > BOB.F1 + 0.3 && y < BOB.F2 - 0.05 || z > -12.9 && y < BOB.F2 - 0.05 : r.y2 !== undefined ? y > r.y - 0.3 && y < r.y2 : Math.abs(y - r.y) < 1.2));

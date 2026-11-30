@@ -126,14 +126,14 @@
     tour: 'A looping fly-through from the wharf to the restaurant. Drag the scene to take over.'
   };
   const LEVEL = { off: 0.15, rest: BOB.F1, apt: BOB.F2, base: BOB.FB }, CUT = { off: 1e6, rest: 4.15, apt: 9.2, base: -0.3 };
-  const SPOT = { off: [0.6, 4.2, 0], rest: [-2.95, -9.4, 0], apt: [3.2, -17.05, Math.PI / 2], base: [-2.0, -21.0, -Math.PI / 2] };
+  const SPOT = { off: [0.6, 4.2, 0], rest: [-2.95, -9.4, 0], apt: [3.2, -17.05, Math.PI / 2], base: [-0.5, -12.4, -Math.PI / 2] };
   const toSpot = c => Object.assign(V.walk, { x: SPOT[c][0], z: SPOT[c][1], yaw: SPOT[c][2], y: LEVEL[c], pitch: c === 'off' ? 0.2 : 0.04 });
   function setCut(c) { // step inside: walking puts you on that floor, the other views lift the roof off
     V.cut = c; document.querySelectorAll('#cuts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cut === c)); toSpot(c);
     const tall = R.st.w < R.st.h ? 1.7 : 1, lv = LEVEL[c];
     if (c === 'off') { V.orb.t.set(-1, 5, -9); V.orb.d = 50 * tall; V.orb.el = 0.7; V.orb.az = 0.3; V.iso.t.set(-1, 0, -7); V.iso.d = 52 * tall; V.map.x = -14; V.map.z = 0; V.map.h = 124 * tall; return; }
     if (V.mode === 'title' || V.mode === 'tour') setView('iso');
-    const cz = c === 'base' ? -19.5 : -16; V.orb.t.set(0, lv + 1, cz); V.orb.d = 27 * tall; V.orb.el = 1.0; V.orb.az = 0.4; V.iso.t.set(0, lv, cz); V.iso.d = 21 * tall; V.iso.az = 0.5; V.iso.el = 0.85; V.map.x = 0; V.map.z = cz; V.map.h = 19 * tall;
+    const cz = c === 'base' ? -12.5 : -16; V.orb.t.set(0, lv + 1, cz); V.orb.d = 27 * tall; V.orb.el = 1.0; V.orb.az = 0.4; V.iso.t.set(0, lv, cz); V.iso.d = 21 * tall; V.iso.az = 0.5; V.iso.el = 0.85; V.map.x = 0; V.map.z = cz; V.map.h = 19 * tall;
   }
   function setView(m, keepHash, keepPos) {
     if (m === 'walk' && !keepPos && V.cut !== 'off' && !roomAt(V.walk.x, V.walk.z, V.walk.y)) toSpot(V.cut);
