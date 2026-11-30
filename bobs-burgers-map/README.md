@@ -1,13 +1,27 @@
 # Ocean Avenue 3D Map
 
-An unofficial, fan-made Three.js map of the block around Bob's Burgers: the restaurant,
-It's Your Funeral Home & Crematorium, the Store Next Door, Jimmy Pesto's Pizzeria and the
-rest of Ocean Avenue down to Wonder Wharf. Layout and colours follow stills from the show;
-the order of businesses along the street follows a fan-made town map, and the room sizes inside the restaurant follow a fan floor plan. Remaining filler buildings are invented.
+An unofficial, fan-made Three.js map of Seymour's Bay, the town of Bob's Burgers. The block around the restaurant
+is modelled by hand from show stills, including the inside of the restaurant, its basement and the apartment upstairs.
+The rest of the town is generated from a fan-drawn map of Seymour's Bay: every lot, its colour and its number, the
+street grid, parks, beach, piers and Wonder Wharf.
 
-- Views: walk, orbit, top-down, isometric, title card, fly-through tour
-- Inside Bob's: the restaurant (dining room, grill and kitchen, restroom, storage), the basement with the walk-in, the stairs, and the apartment laid out after the floor plan drawn in the show. Walk in through the doors, or pick a floor to see it as a cutaway.
+- Views: walk, orbit, top-down (laid out like the town map), isometric, title card, fly-through tour
 - Rendering: cartoon (cel shading with inked outlines), realistic, clay, line art, blueprint, wireframe, normals, plus night
+- Inside Bob's: dining room, kitchen, restrooms, basement, the stairs and the apartment, as cutaways or on foot
+- Go to: all 217 places named on the town map, with spellings checked against the Bob's Burgers fan wiki
 - `index.html` is authored as a Claude Artifact fragment (no doctype or head). Serve the folder with any static server to run it locally.
 
-Source layout: `js/core.js` is the geometry builder, `js/world-a..e.js` model the street, `js/world-f.js` and `js/world-g.js` the restaurant interior and the apartment, `js/app-render.js` is the renderer and ink pass, `js/app-ui.js` holds cameras and controls.
+## Source layout
+
+- `js/town-data.js`: data extracted from the fan map (lots, ground classes, street warp, names). Generated, not hand-edited.
+- `js/core.js`: geometry builder (merged vertex-coloured batches, facades, signs, doors, the sign atlas).
+- `js/world-a.js` to `js/world-e.js`: the hand-built block, street furniture, world assembly and walking surface.
+- `js/world-f.js`, `js/world-g.js`: the restaurant interior, basement and apartment.
+- `js/world-h.js`, `js/world-i.js`: the generated town, its landmarks and Wonder Wharf.
+- `js/app-render.js`: renderer, shadows and the ink pass. `js/app-ui.js`: cameras, walking and controls.
+
+## Sources and limits
+
+The town layout, lot colours and the numbered legend come from a fan-made map, not from the show's producers. Streets
+are widened to realistic widths, so proportions differ slightly from the drawing. Generic buildings are placeholders
+with the right position, footprint, colour and name; only a few landmarks have their own models.

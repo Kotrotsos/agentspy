@@ -4,7 +4,7 @@
 const RW = 5, SW = 3.5, FZ = RW + SW, BD = 15, CURB = 0.15;
 const XW = -56, XE = 36;                 // building lines at the block ends
 const FRONT = [-69.5, -59.5], EAST = [39.5, 49.5]; // cross-street carriageways (x ranges)
-const ROADS = [[-59.5, -RW, 140, RW], [FRONT[0], -160, FRONT[1], 160], [EAST[0], -160, EAST[1], 160], [XW, -FZ - BD - 4.5, XE, -FZ - BD], [XW, FZ + BD, XE, FZ + BD + 4.5]];
+const ROADS = [[-59.5, -RW, 53, RW], [-70.6, -28, FRONT[1], 28], [EAST[0], -28, EAST[1], 28], [XW, -FZ - BD - 4.5, XE, -FZ - BD], [XW, FZ + BD, XE, FZ + BD + 4.5]];
 const backOf = (f, W, D) => { const p = f.pt(W, 0, -D); return Facade(p[0], p[2], { s: 'n', n: 's', e: 'w', w: 'e' }[f.dir]); };
 
 function walk(x0, z0, x1, z1, curb) { // paving slabs; every slab is its own part so joints get inked
@@ -18,13 +18,13 @@ function walk(x0, z0, x1, z1, curb) { // paving slabs; every slab is its own par
   for (let i = 0; i < n; i++) along ? box(a0 + (a1 - a0) * (i + .5) / n, 0, (b0 + b1) / 2, (a1 - a0) / n, CURB, b1 - b0, C.walk) : box((a0 + a1) / 2, 0, b0 + (b1 - b0) * (i + .5) / n, a1 - a0, CURB, (b1 - b0) / n, C.walk);
 }
 
-function buildGround() {
-  { const id = newId(); for (const [x0, z0, x1, z1] of [[-80, -165, -4, 165], [4, -165, 150, 165], [-4, -FZ, 4, 165], [-4, -165, 4, -FZ - BD]]) box((x0 + x1) / 2, -0.4, (z0 + z1) / 2, x1 - x0, 0.4, z1 - z0, C.road, { id }); } // asphalt, with a hole for the restaurant's basement
+function buildGround() { // the core block only: Ocean Avenue between Front Street and the first cross street, with both alleys. The rest of town comes from the map.
+  { const id = newId(); for (const [x0, z0, x1, z1] of [[-70.6, -28, -4, 28], [4, -28, 53, 28], [-4, -FZ, 4, 28], [-4, -28, 4, -FZ - BD]]) box((x0 + x1) / 2, -0.4, (z0 + z1) / 2, x1 - x0, 0.4, z1 - z0, C.road, { id }); } // asphalt, with a hole for the restaurant's basement
   box((XW + XE) / 2, 0, -FZ - BD - 2.25, XE - XW, 0.02, 4.5, '#5A5961'); // alley behind Bob's
   box((XW + XE) / 2, 0, FZ + BD + 2.25, XE - XW, 0.02, 4.5, '#5A5961');
   walk(-59.5, -FZ, 39.5, -RW, 's'); walk(-59.5, RW, 39.5, FZ, 'n');
-  walk(53, -FZ, 140, -RW, 's'); walk(53, RW, 140, FZ, 'n');
-  for (const [z0, z1] of [[-160, -FZ], [FZ, 160]]) { walk(-59.5, z0, XW, z1, 'w'); walk(XE, z0, 39.5, z1, 'e'); walk(49.5, z0, 53, z1, 'w'); }
+  for (const [z0, z1] of [[-28, -FZ], [FZ, 28]]) { walk(-59.5, z0, XW, z1, 'w'); walk(XE, z0, 39.5, z1, 'e'); walk(49.5, z0, 53, z1, 'w'); }
+  walk(49.5, -FZ, 53, -RW, 's'); walk(49.5, RW, 53, FZ, 'n');
   // crosswalks where Ocean Avenue meets the cross streets
   for (const x of [-58.2, 38.2]) for (let i = 0; i < 7; i++) box(x, 0, -4.2 + i * 1.4, 1.8, 0.012, 0.55, '#DAD8D2');
   for (let i = 0; i < 7; i++) for (const z of [-7, 7]) box(-68.6 + i * 1.3, 0, z, 0.5, 0.012, 2.2, '#DAD8D2');
@@ -48,7 +48,7 @@ function rowHouse(f, W, o) {
   const { wall, trim, floors, gh, fh, depth } = o, H = gh + floors * fh + 0.9, wid = f.body(W, H, depth, wall);
   f.box(-0.2, H - 0.45, W + 0.4, 0.45, -0.3, 0.5, o.cornice || trim); f.box(-0.1, H - 0.75, W + 0.2, 0.3, 0, 0.28, o.cornice || trim);
   for (let u = 0.35; u < W; u += 1.1) f.box(u, H - 1.1, 0.18, 0.4, 0, 0.3, o.cornice || trim);
-  f.box(0.25, H, W - 0.5, 0.06, -depth + 0.25, -0.3, C.roofD); roofJunk(f, W, H, depth);
+  f.box(0.25, H, W - 0.5, 0.06, -depth + 0.25, -0.3, mixc(wall, '#55545C', 0.5)); roofJunk(f, W, H, depth);
   const wo = { fr: trim, lit: 0.45 };
   if (o.bay) { // projecting bay stacks
     const bw = Math.min(3.2, W / o.bay - 1.2);

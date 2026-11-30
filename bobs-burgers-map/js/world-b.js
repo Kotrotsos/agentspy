@@ -22,7 +22,7 @@ function buildMorts() {
   const f = Facade(-19, -FZ, 's'), B = C.mortB, L = C.mortL, Ld = C.mortLd, A = C.mortA, W = 14, H = 13.2;
   const wid = f.body(W, H, BD, B); dashes(f, 0.1, W - 0.1, 0, H - 0.9, '#1C55AC', wid);
   f.box(-0.25, H - 0.5, W + 0.5, 0.5, -0.4, 0.5, C.mortBd); f.box(-0.1, H - 0.78, W + 0.2, 0.28, 0, 0.3, C.mortBd);
-  f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.4, C.roofD); roofJunk(f, W, H, BD);
+  f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.4, mixc(B, '#55545C', 0.5)); roofJunk(f, W, H, BD);
   for (const u of [1.1, 9.3]) { // twin gabled bay stacks
     const bw = 3.6; f.box(u, 5.6, bw, 5.9, 0, 0.9, L); f.box(u - 0.15, 5.35, bw + 0.3, 0.25, 0, 1.05, Ld); f.box(u + 0.3, 5.1, bw - 0.6, 0.25, 0, 0.7, Ld);
     for (let j = 0; j < 2; j++) {
@@ -93,7 +93,7 @@ function buildStore() {
   }
   for (let j = 0; j < 2; j++) for (const u of [0.55, W - 1.4]) f.win(u, gh + 1.5 + j * 4.5, 0.85, 1.7, { fr: Tm, my: 1, sill: true });
   f.box(-0.2, H - 0.5, W + 0.4, 0.5, -0.3, 0.45, Tm); f.bow(6.2, H - 0.5, 8.0, 0.5, 1.95, Tm);
-  f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, C.roofD); roofJunk(f, W, H, BD);
+  f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, mixc(O, '#55545C', 0.5)); roofJunk(f, W, H, BD);
   const b = backOf(f, W, BD); winGrid(b, 0.5, W - 0.5, 5.6, 2, 4.4, 3, { fr: Tm, lit: 0.5 }); b.door(1.2, 1, 2.2, '#8A5A2A', { fr: Tm, rows: 1, cols: 1 }); b.win(5, 1.3, 1.6, 1.3, { fr: Tm, mx: 1 });
   const pp = newId(); b.box(9.6, 0.3, 0.1, H - 1, 0, 0.12, '#8D949C', { id: pp }); b.box(6.2, 3.6, 3.5, 0.1, 0, 0.12, '#8D949C', { id: pp });
   label('Store Next Door', 10.3, 16, -FZ, true, -16.5);
@@ -101,15 +101,15 @@ function buildStore() {
 
 function buildNorthRow() {
   const S = (x, o) => Facade(x, -FZ, 's'), side = (f, W, dir, x, z, n, fl, gh, fh, trim) => winGrid(Facade(x, z, dir), 1, BD - 1, gh + 1, fl, fh, n, { fr: trim, lit: 0.45 });
-  rowHouse(S(-28), 8.7, { wall: '#A8423F', trim: '#EAD9AE', bay: 1, bayRoof: '#5A2A2C', shop: { name: "For Pete's Cake", bg: '#F6C6D4', fg: '#9B2C55', fam: F.script, frame: '#EAD9AE' } });
-  rowHouse(S(-37), 9, { wall: '#D9B36A', trim: '#F6EDCB', floors: 2, shop: { name: 'YOU WERE FRAMED', bg: '#3B2A4A', fg: '#F7D774', frame: '#8A6A3A' } });
-  rowHouse(S(-45), 8, { wall: '#6FB7A8', trim: '#F4F1EA', bay: 1, floors: 2, shop: { name: 'FLOORING SHOWCASE', bg: '#F4E3B2', fg: '#7A4B2A', frame: '#F4F1EA' } });
-  const cb = rowHouse(S(-56), 11, { wall: '#7F95A8', trim: '#E4E7EA', floors: 3, bay: 2, cornice: '#5E7386', shop: { name: 'OCEAN MARKET', bg: '#2E7D4F', fg: '#FDF6D8', frame: '#5E7386' } });
-  winGrid(Facade(-56, -FZ - BD, 'w'), 1, BD - 1, 4.9, 3, 3.2, 4, { fr: '#E4E7EA', lit: 0.45 });
-  rowHouse(S(15.8), 10.2, { wall: C.brick, trim: C.stone, cornice: '#B8B4B5', floors: 2, gh: 4.4, cols: 3, base: C.brickD, shop: { name: 'OOH LA LIQUOR', bg: '#3B2A4A', fg: '#F7D774', frame: C.stone, door: '#3B2B28' } });
-  rowHouse(S(26), 10, { wall: '#C7A0C9', trim: '#F4F1EA', floors: 2, bay: 2, cornice: '#8D6A9A', shop: { name: 'YOUR BASSET DESIRES', bg: '#F4E3B2', fg: '#6B3F7A', frame: '#8D6A9A' } });
+  rowHouse(S(-28), 8.7, { wall: '#F4AFC6', trim: '#FFF3E0', bay: 1, bayRoof: '#B25A7C', shop: { name: "For Pete's Cake", bg: '#FFF3E0', fg: '#9B2C55', fam: F.script, frame: '#FFF3E0' } });
+  rowHouse(S(-37), 9, { wall: '#9AD9E9', trim: '#F6F3E6', floors: 2, shop: { name: 'YOU WERE FRAMED', bg: '#3B2A4A', fg: '#F7D774', frame: '#8A6A3A' } });
+  rowHouse(S(-45), 8, { wall: '#C4C3C3', trim: '#F4F1EA', bay: 1, floors: 2, shop: { name: 'FLOORING SHOWCASE', bg: '#F4E3B2', fg: '#7A4B2A', frame: '#F4F1EA' } });
+  const cb = rowHouse(S(-56), 11, { wall: '#8FE9A0', trim: '#F4F7EC', floors: 3, bay: 2, cornice: '#4FA868', shop: { name: 'OCEAN MARKET', bg: '#2E7D4F', fg: '#FDF6D8', frame: '#4FA868' } });
+  winGrid(Facade(-56, -FZ - BD, 'w'), 1, BD - 1, 4.9, 3, 3.2, 4, { fr: '#F4F7EC', lit: 0.45 });
+  rowHouse(S(15.8), 10.2, { wall: '#C22B38', trim: C.stone, cornice: '#B8B4B5', floors: 2, gh: 4.4, stoop: true, doorU: 1.2, door: '#3B2B28', cols: 3, base: '#9C2430' });   // the red house the map leaves unnumbered
+  rowHouse(S(26), 10, { wall: '#8A0F1F', trim: '#F1E3C8', floors: 2, bay: 2, cornice: '#5E0A15', shop: { name: 'OOH LA LIQUOR', bg: '#3B2A4A', fg: '#F7D774', frame: '#5E0A15' } });
   winGrid(Facade(36, -FZ, 'e'), 1, BD - 1, 4.9, 2, 3.2, 4, { fr: '#F4F1EA', lit: 0.45 });
   fence(-5, -4, -FZ - 0.25, 2.1, '#2A2A30', true); fence(-5, -4, -FZ - BD + 0.3, 2.3, '#55504C', true);
   fence(4, 4.8, -FZ - 0.3, 2.2, C.woodD); fence(4, 4.8, -FZ - BD + 0.4, 2.0, '#8A5A34');
-  label('Ocean Market', -50.5, 16, -FZ, false, -22); label('Flooring Showcase', -41, 13, -FZ, false, -17); label('You Were Framed', -32.5, 13, -FZ, false, -12); label("For Pete's Cake", -23.6, 13, -FZ, false, -27); label('Ooh La Liquor', 20.9, 13, -FZ, false, -22); label('Your Basset Desires', 31, 13, -FZ, false, -11);
+  label('Ocean Market', -50.5, 16, -FZ, false, -22); label('Flooring Showcase', -41, 13, -FZ, false, -17); label('You Were Framed', -32.5, 13, -FZ, false, -12); label("For Pete's Cake", -23.6, 13, -FZ, false, -27); label('Ooh La Liquor', 31, 13, -FZ, false, -11);
 }

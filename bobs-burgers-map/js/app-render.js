@@ -2,13 +2,13 @@
 /* Renderer: one lit colour pass, one normal+id pass, a sun shadow map, and a
    composite pass that inks outlines the way the show's backgrounds are drawn. */
 const LIGHT_GLSL = `
-uniform int uStyle; uniform float uNight, uShadowOn, uShTexel, uClipY; uniform vec4 uClipR; uniform vec3 uSun, uClay; uniform sampler2D tShadow; uniform mat4 uShadowM;
+uniform int uStyle; uniform float uNight, uShadowOn, uShTexel, uShBias, uClipY; uniform vec4 uClipR; uniform vec3 uSun, uClay; uniform sampler2D tShadow; uniform mat4 uShadowM;
 void cut(vec3 p) { if (p.y > uClipY && p.x > uClipR.x && p.x < uClipR.z && p.z > uClipR.y && p.z < uClipR.w) discard; }
 float shadowAt(vec3 wp, vec3 n) {
   vec4 sc = uShadowM * vec4(wp + n * 0.12, 1.0); vec3 p = sc.xyz * 0.5 + 0.5;
   if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
   float s = 0.0;
-  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += step(p.z - 0.0009, texture2D(tShadow, p.xy + vec2(float(i), float(j)) * uShTexel).r);
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += step(p.z - uShBias, texture2D(tShadow, p.xy + vec2(float(i), float(j)) * uShTexel).r);
   return s / 9.0;
 }
 vec3 shade(vec3 day, vec3 night, float emit, vec3 n, vec3 wp) {
@@ -33,7 +33,7 @@ const R = (() => {
   const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.autoClear = false;
   const scene = new T.Scene(), U = { // shared uniforms
-    uStyle: { value: 0 }, uNight: { value: 0 }, uShadowOn: { value: 1 }, uShTexel: { value: 1 / 2048 }, uSun: { value: new T.Vector3() }, uClay: { value: new T.Color('#E7E1D6') },
+    uStyle: { value: 0 }, uNight: { value: 0 }, uShadowOn: { value: 1 }, uShTexel: { value: 1 / 2048 }, uShBias: { value: 0.0009 }, uSun: { value: new T.Vector3() }, uClay: { value: new T.Color('#E7E1D6') },
     tShadow: { value: null }, uShadowM: { value: new T.Matrix4() }, uClipY: { value: 1e6 }, uClipR: { value: new T.Vector4(-4.7, -24.2, 4.7, -7.1) }
   };
   const mkWorld = alpha => new T.ShaderMaterial({
@@ -62,7 +62,7 @@ const R = (() => {
   }
   // sky: gradient, sun or moon, stars. Lives on layer 1 so it never reaches the ink pass.
   const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uSun: U.uSun, uNight: U.uNight, uPlain: { value: 0 } };
-  const sky = new T.Mesh(new T.SphereGeometry(1300, 24, 12), new T.ShaderMaterial({
+  const sky = new T.Mesh(new T.SphereGeometry(3000, 24, 12), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, depthTest: false, uniforms: skyU,
     vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform vec3 uTop, uHor, uSun; uniform float uNight, uPlain; varying vec3 vD;
@@ -93,7 +93,7 @@ const R = (() => {
       float lin(vec2 uv){ float d = texture2D(tDepth, uv).r; return uOrtho > 0.5 ? uNear + d * (uFar - uNear) : 2.0 * uNear * uFar / (uFar + uNear - (d * 2.0 - 1.0) * (uFar - uNear)); }
       void main(){
         vec4 g0 = texture2D(tG, vUv); float d0 = lin(vUv); vec3 col = texture2D(tColor, vUv).rgb; float sky = step(g0.a, 0.001);
-        float nz = max(abs(g0.b * 2.0 - 1.0), 0.12), e = 0.0, dmin = d0;
+        float nz = max(abs(g0.b * 2.0 - 1.0), 0.045), e = 0.0, dmin = d0;   // generous depth tolerance on ground seen at a grazing angle
         for (int i = 0; i < 4; i++) { float a = float(i) * 1.5707963; dmin = min(dmin, lin(vUv + vec2(cos(a), sin(a)) * uLine / uRes)); }
         float lw = uLine * mix(1.0, 0.36, smoothstep(25.0, 170.0, dmin) * uFade);
         for (int i = 0; i < 8; i++) {
@@ -110,7 +110,7 @@ const R = (() => {
         else if (uMode == 2) { vec2 gp = vUv * uRes / (uRes.y / 40.0); float gr = max(step(0.97, fract(gp.x)), step(0.97, fract(gp.y))); col = uPaper + gr * 0.05; }
         else if (uMode == 3) col = mix(g0.rgb, vec3(0.5, 0.5, 1.0) * 0.35, sky);
         else if (uMode == 4) col = vec3(1.0 - smoothstep(0.0, 1.0, pow(clamp(d0 / 420.0, 0.0, 1.0), 0.6))) * (1.0 - sky);
-        else col = mix(col, uHazeCol, (1.0 - sky) * uHaze * smoothstep(50.0, 950.0, d0));
+        else col = mix(col, uHazeCol, (1.0 - sky) * uHaze * smoothstep(80.0, 2400.0, d0));
         gl_FragColor = vec4(mix(col, uInk, e), 1.0);
       }`
   })));
@@ -146,8 +146,8 @@ const R = (() => {
     sky.position.copy(cam.position); if (cam.isOrthographicCamera) sky.position.set(0, 0, 0);
     // shadow map around the focus point, snapped to texels so it does not swim
     if (S.shadow) {
-      const e = extent, sun = U.uSun.value; shadowCam.left = -e; shadowCam.right = e; shadowCam.top = e; shadowCam.bottom = -e; shadowCam.near = 1; shadowCam.far = 700; shadowCam.updateProjectionMatrix();
-      shadowCam.position.copy(focus).addScaledVector(sun, 350); shadowCam.up.set(0, 1, 0); shadowCam.lookAt(focus); shadowCam.updateMatrixWorld();
+      const e = extent, sun = U.uSun.value; shadowCam.left = -e; shadowCam.right = e; shadowCam.top = e; shadowCam.bottom = -e; const sd = 350 + e; shadowCam.near = 1; shadowCam.far = sd * 2; U.uShBias.value = 0.63 / (sd * 2); shadowCam.updateProjectionMatrix();
+      shadowCam.position.copy(focus).addScaledVector(sun, sd); shadowCam.up.set(0, 1, 0); shadowCam.lookAt(focus); shadowCam.updateMatrixWorld();
       const tx = 2 * e / SH; _f.copy(shadowCam.position).applyMatrix4(shadowCam.matrixWorldInverse); // snap in light space
       const m = shadowCam.matrixWorld, ox = (focus.x * m.elements[0] + focus.y * m.elements[1] + focus.z * m.elements[2]) % tx, oy = (focus.x * m.elements[4] + focus.y * m.elements[5] + focus.z * m.elements[6]) % tx;
       shadowCam.position.x -= ox * m.elements[0] + oy * m.elements[4]; shadowCam.position.y -= ox * m.elements[1] + oy * m.elements[5]; shadowCam.position.z -= ox * m.elements[2] + oy * m.elements[6]; shadowCam.updateMatrixWorld();

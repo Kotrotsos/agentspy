@@ -64,6 +64,8 @@ const G = {
   cyl: (seg, top, t0, tl) => geoOf(`c${seg}_${top}_${t0}_${tl}`, () => new T.CylinderGeometry(0.5 * (top === undefined ? 1 : top), 0.5, 1, seg || 12, 1, false, t0 || 0, tl === undefined ? Math.PI * 2 : tl)),
   sph: geoOf('sph', () => new T.SphereGeometry(0.5, 10, 7)),
   quad: geoOf('quad', () => new T.PlaneGeometry(1, 1)),
+  sphLo: geoOf('sphlo', () => new T.SphereGeometry(0.5, 6, 4)),
+  slab: geoOf('slab', () => { const g = new T.BoxGeometry(1, 1, 1).toNonIndexed(), p = g.attributes.position.array, n = g.attributes.normal.array, P = [], N = []; for (let i = 0; i < n.length; i += 9) if (n[i + 1] > -0.5) { for (let k = 0; k < 9; k++) { P.push(p[i + k]); N.push(n[i + k]); } } const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); return o; }),
   prism: geoOf('prism', () => {
     const g = new T.BufferGeometry();
     const A = [-.5, 0, .5], B = [.5, 0, .5], Cc = [0, 1, .5], D = [-.5, 0, -.5], E = [.5, 0, -.5], F = [0, 1, -.5];
@@ -93,6 +95,11 @@ function wire(a, b, sag, color, o) { // sagging cable
   for (let i = 1; i <= N; i++) { const k = i / N, p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - sag * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; beam(prev, p, 0.05, color || '#3A3230', Object.assign({ id }, o)); prev = p; }
   cur = keep;
 }
+const slab = (x0, z0, x1, z1, y0, y1, color, o) => addGeo(G.slab, M((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0), color, o); // box without a bottom
+// the wider town is built into tiles so the renderer can skip the ones that are off screen
+const CHUNKS = {};
+const chunk = (x, z) => { const k = Math.floor((x + 400) / 240) + ',' + Math.floor((z + 700) / 240); return CHUNKS[k] || (CHUNKS[k] = newBatch()); };
+const mixc = (a, b, t) => { const p = rgb(a), q = rgb(b); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]; };
 const solid = (x0, z0, x1, z1, y0, y1) => SOLIDS.push(y0 === undefined ? [Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)] : [Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), y0, y1]);
 const label = (name, x, y, z, major, mz) => LABELS.push({ name, x, y, z, major: !!major, mz });
 
@@ -209,4 +216,22 @@ function door(x, y, z, a0, a1, w, h, kind, color, o) {
     else if (kind === 'panel') for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) box(0.1 + i * (pw + 0.1) + pw / 2, 0.15 + j * (ph + 0.1), 0, pw, ph, t + 0.03, o.panel || color);
     for (const s of [-1, 1]) box(w - 0.12, h * 0.45, s * 0.05, 0.07, 0.07, 0.07, o.knob || '#D9B24A', { id }); }
   cur = keep; const d = { b, x, y, z, a0, a1, w, signs: [] }; DYN.doors.push(d); return d;
+}
+
+// ---------- one shared texture for the business name signs across town ----------
+const ATLAS = { cells: [], pos: [], nor: [], uv: [], id: [], CW: 400, CH: 44, COLS: 5, S: 2048 };
+const SIGN_STYLES = [['#FBF3D0', '#2B2320', 0], ['#2F5FAE', '#F7F1D0', 0], ['#C8362F', '#FFF6D8', 0], ['#2E7D4F', '#FDF6D8', 0], ['#F6C6D4', '#9B2C55', 1], ['#3B2A4A', '#F7D774', 0], ['#F7E948', '#C8362F', 0], ['#F4F1EA', '#2F5FAE', 1], ['#2B2320', '#F7E948', 0], ['#F2A65A', '#3B2A22', 0]];
+function atlasSign(f, u, v, w, h, d, text, n) {
+  const A = ATLAS, i = A.cells.length, cx = (i % A.COLS) * A.CW, cy = Math.floor(i / A.COLS) * A.CH, frac = Math.min(1, (w / h) / (A.CW / A.CH));
+  if (cy + A.CH > A.S) return;
+  A.cells.push({ text, n, frac, cx, cy });
+  const u0 = (cx + A.CW * (1 - frac) / 2) / A.S, u1 = (cx + A.CW * (1 + frac) / 2) / A.S, v1 = 1 - cy / A.S, v0 = 1 - (cy + A.CH) / A.S;
+  const p = [f.pt(u, v, d), f.pt(u + w, v, d), f.pt(u + w, v + h, d), f.pt(u, v + h, d)], o = f.pt(0, 0, 0), q = f.pt(0, 0, 1), id = newId(), uvs = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  for (const k of [0, 1, 2, 0, 2, 3]) { A.pos.push(p[k][0], p[k][1], p[k][2]); A.nor.push(q[0] - o[0], q[1] - o[1], q[2] - o[2]); A.uv.push(uvs[k][0], uvs[k][1]); A.id.push(id); }
+}
+function drawAtlas(x) {
+  const A = ATLAS; x.clearRect(0, 0, A.S, A.S);
+  for (const c of A.cells) { const st = SIGN_STYLES[c.n % SIGN_STYLES.length], w = A.CW * c.frac, x0 = c.cx + (A.CW - w) / 2;
+    x.fillStyle = st[0]; x.fillRect(c.cx, c.cy, A.CW, A.CH); x.strokeStyle = st[1]; x.lineWidth = 2; x.strokeRect(x0 + 3, c.cy + 3, w - 6, A.CH - 6);
+    txt(x, st[2] ? c.text : c.text.toUpperCase(), c.cx + A.CW / 2, c.cy + A.CH * 0.55, { size: A.CH * (st[2] ? 0.54 : 0.6), fam: st[2] ? F.script : F.caps, fill: st[1], maxW: w - 20 }); }
 }

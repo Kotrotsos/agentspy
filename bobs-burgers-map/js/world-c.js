@@ -20,7 +20,7 @@ function pot(f, u, d, s, potCol, cone) {
 
 function buildPestos() {
   const f = Facade(7, FZ, 'n'), W = 14, H = 9.2, R = C.pestoR, wid = f.body(W, H, BD, C.pestoW);
-  f.box(-0.2, H - 0.45, W + 0.4, 0.45, -0.3, 0.4, '#E3D68A'); f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, C.roofD); roofJunk(f, W, H, BD);
+  f.box(-0.2, H - 0.45, W + 0.4, 0.45, -0.3, 0.4, '#E3D68A'); f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, mixc(C.pestoW, '#55545C', 0.45)); roofJunk(f, W, H, BD);
   f.sign(2.6, 5.0, 8.8, 3.2, 0.02, mkTex(8.8, 3.2, (x, cw, ch) => {
     x.fillStyle = C.pestoW; x.fillRect(0, 0, cw, ch);
     arcText(x, "JIMMY PESTO'S", cw / 2, ch * 2.55, ch * 2.1, ch * 0.3, F.serif, '#C0392B', '#7A1F18');
@@ -44,7 +44,7 @@ function buildPestos() {
 
 function buildStationery() {
   const f = Facade(-7, FZ, 'n'), W = 11, H = 8.4, Li = C.lilac, R = C.red; f.body(W, H, BD, Li);
-  f.box(-0.15, H - 0.4, W + 0.3, 0.4, -0.3, 0.35, C.lilacD); f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, C.roofD); roofJunk(f, W, H, BD);
+  f.box(-0.15, H - 0.4, W + 0.3, 0.4, -0.3, 0.35, C.lilacD); f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, mixc(C.lilac, '#55545C', 0.5)); roofJunk(f, W, H, BD);
   const sid = f.box(1.4, 4.75, 8.2, 1.25, 0, 0.16, '#E6E3F8');
   f.sign(1.45, 4.8, 8.1, 1.15, 0.165, mkTex(8.1, 1.15, (x, cw, ch) => { x.fillStyle = '#E6E3F8'; x.fillRect(0, 0, cw, ch); txt(x, 'Yours Truly', cw * 0.33, ch * 0.52, { size: ch * 0.6, fam: F.script, fill: '#B0182F', maxW: cw * 0.52 }); txt(x, 'STATIONERY', cw * 0.79, ch * 0.54, { size: ch * 0.36, fam: F.ui, weight: 700, fill: '#A78FDD', maxW: cw * 0.34 }); }), { id: sid });
   for (const u of [4.6, 6.2]) f.lamp(u, 6.4, 0.5, '#C9C9D2');
@@ -58,7 +58,7 @@ function buildStationery() {
 
 function buildBank() {
   const f = Facade(-18, FZ, 'n'), W = 11, H = 12.8, Ol = C.bank, Tl = C.bankT; f.body(W, H, BD, Ol);
-  f.box(-0.2, H - 0.5, W + 0.4, 0.5, -0.3, 0.45, Tl); f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, C.roofD); roofJunk(f, W, H, BD);
+  f.box(-0.2, H - 0.5, W + 0.4, 0.5, -0.3, 0.45, Tl); f.box(0.3, H, W - 0.6, 0.06, -BD + 0.3, -0.3, mixc(Ol, '#55545C', 0.5)); roofJunk(f, W, H, BD);
   const sid = f.box(0.9, 3.25, 9.2, 0.9, 0, 0.14, C.bankS);
   f.sign(0.95, 3.3, 9.1, 0.8, 0.145, mkTex(9.1, 0.8, (x, cw, ch) => { plate(x, cw, ch, C.bankS, '#7C93CF', ch * 0.06); txt(x, 'FIRST OCEANSIDE SAVINGS BANK', cw / 2, ch * 0.54, { size: ch * 0.56, fam: F.ui, weight: 600, fill: '#F2F5FA', maxW: cw * 0.94 }); }), { id: sid });
   const bid = f.box(-0.15, 4.5, W + 0.3, 0.95, 0, 0.55, Tl); for (let i = 0; i < 5; i++) f.box(0.3 + i * 2.14, 4.72, 1.85, 0.5, 0.55, 0.57, '#F1F0E6');
@@ -86,7 +86,7 @@ function buildHotel() {
     for (let i = 0; i < n; i++) { const u = 2.75 + i * sw + 0.3, door = F2 === f && i === 1; if (door) F2.door(u + 0.4, sw - 1.4, 2.9, '#EDE3B0', { glass: true, fr: Mr, lit: true }); else F2.win(u, 0.7, sw - 0.6, 2.7, { fr: Mr, ft: 0.1, mx: 1, lit: true, litCol: '#F6E58A' }); F2.sph(u + (sw - 0.6) / 2, 3.7, 0, sw - 0.3, 1.9, 2.4, Mr); }
   }
   f.box(0, 0, W, 0.45, 0, 0.1, '#B8AE74'); g.box(0, 0, D, 0.45, 0, 0.1, '#B8AE74');
-  box(-49, H, FZ + D / 2, W - 0.8, 0.08, D - 0.8, C.roofD); roofJunk(Facade(-56, FZ + D, 's'), W, H, D);
+  box(-49, H, FZ + D / 2, W - 0.8, 0.08, D - 0.8, mixc(K, '#55545C', 0.45)); roofJunk(Facade(-56, FZ + D, 's'), W, H, D);
   // the vertical HOTEL blade over the pavement
   const x = -49.5, z0 = FZ - 2.4, id = box(x, 8.4, z0 + 0.95, 0.4, 9.6, 1.9, '#D9D9D4'); for (const v of [10, 13, 16]) box(x, v, FZ - 0.25, 0.1, 0.1, 0.6, C.metal);
   const tex = mkTex(1.7, 9.4, (c, cw, ch) => { plate(c, cw, ch, '#EDEBE3', '#9C9A93', cw * 0.05); [...'HOTEL'].forEach((l, i) => txt(c, l, cw / 2, ch * (0.13 + i * 0.185), { size: cw * 0.86, fill: '#E3402F', fam: F.caps })); });
@@ -107,7 +107,7 @@ function buildSouthRow() {
   pf.slabVD(-0.1, 10.2, 4.35, 0, 4.1, 0.9, 0.12, C.mint);
   for (const [u, d, s] of [[7.0, 0.5, 1], [7.5, 0.95, 0.8], [6.5, 1.0, 0.9], [9.3, 0.5, 1], [9.7, 1.0, 0.8], [6.1, 0.45, 0.7]]) pot(pf, u, d, s, pick(['#3F7FD0', '#B8623A', '#3AA6A0']));
   rowHouse(N(26), 9, { wall: '#7FB2D9', trim: '#F4F1EA', bay: 1, bayOff: 1.5, floors: 2, stoop: true, doorU: 0.8, cornice: '#4F7FA6' });
-  rowHouse(N(36), 10, { wall: '#D98C5F', trim: '#F7E7C6', floors: 3, cols: 4, cornice: '#A85F3A', shop: { name: 'LAUNDROMAT', bg: '#F7E7C6', fg: '#A8402A', frame: '#A85F3A' } });
+  rowHouse(N(36), 10, { wall: '#D98C5F', trim: '#F7E7C6', floors: 3, cols: 4, cornice: '#A85F3A', shop: { name: 'YOUR BASSET DESIRES', bg: '#F7E7C6', fg: '#A8402A', frame: '#A85F3A' } });
   winGrid(Facade(36, FZ + BD, 'e'), 1, BD - 1, 4.9, 3, 3.2, 4, { fr: '#F7E7C6', lit: 0.45 });
   label('Reflections', -38.5, 13, FZ, false, 12); label('The Petalphile', 12, 13, FZ, false, 23);
 }
