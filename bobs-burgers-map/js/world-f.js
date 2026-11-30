@@ -2,7 +2,7 @@
 /* Inside Bob's Burgers, ground floor and basement. Interior runs x -3.8..3.8, z -23.3 (alley) .. -8.7 (street).
    Layout follows the show's dining-room stills: counter and stools running front to back, booths on the door side,
    and the wall behind the counter carrying the porthole door, the pass-through to the grill and the Burger of the Day board. */
-const IC = { IN: '#F4EFC2', BL: '#2F5FAE', ST: '#E9DFA8', KT: '#F6ECB0', RR: '#474B55', SG: '#D9D2B8', BS: '#8A86A8', LV: '#EBDD8E', GE: '#8DB6D9', OR: '#B8ACC8', BA: '#EDE8D8', AK: '#F0E3A0', TI: '#F4B6C6', LO: '#D2BDE6', CEIL: '#F7F4DC', STEEL: '#B9C0C6' };
+const IC = { IN: '#F4EFC2', BL: '#2F5FAE', ST: '#E9DFA8', KT: '#F6ECB0', RR: '#474B55', SG: '#D9D2B8', BS: '#8A86A8', LV: '#EBDD8E', GE: '#DCDFB8', OR: '#B8ACC8', BA: '#E3E0B4', AK: '#F0E3A0', TI: '#F4B6C6', LO: '#D2BDE6', CEIL: '#F7F4DC', STEEL: '#B9C0C6' };
 const BURGERS = ['Topless the Morning to You Burger', 'New Bacon-ings Burger', 'Foot Feta-ish Burger', 'Poutine on the Ritz Burger', 'Chard to a Crisp Burger', 'Kales from the Crypt Burger', 'Rest in Peas Burger', 'Bet It All on Black Garlic Burger', 'Baby You Can Chive My Car Burger'];
 DYN.burgerIdx = 0;
 function band(f, v, h, spans, color, d) { const id = newId(); for (const [a, b] of spans) f.box(a, v, b - a, h, 0, d || 0.015, color, { id }); }
@@ -23,7 +23,7 @@ function buildBobsInside() {
   sh(-4, -8.6, 2.2, -8.6, -0.05, F2, K.IN, [[-3.53, -2.37, F1, 3.34], [-1.88, 1.88, 0.86, 3.38]]); sh(2.2, -8.6, 4, -8.6, -0.05, F2, K.ST, [[2.35, 3.47, F1, 3.48]]);
   sh(-4, -8.6, 0.65, -8.6, F2, 9.4, K.LV, [[-3.3, -0.4, F2, 9.25]]); sh(0.65, -8.6, 4, -8.6, F2, 9.4, K.GE, [[0.8, 1.56, 6.56, 8.28], [2.44, 3.2, 6.56, 8.28]]);
   for (const [z0, z1, c] of [[ZB, -8.5, K.IN], [-23.5, ZB, K.RR]]) sh(-3.9, z0, -3.9, z1, -0.05, F2, c, null, true);
-  for (const [z0, z1, c] of [[-13.1, -8.5, K.LV], [-17.15, -13.1, K.OR], [-19.45, -17.15, K.BA], [-23.5, -19.45, K.AK]]) sh(-3.9, z0, -3.9, z1, F2, 9.4, c, null, true);
+  for (const [z0, z1, c, op] of [[-13.1, -8.5, K.LV], [-17.15, -13.1, K.OR], [-19.45, -17.15, K.BA], [-23.5, -19.45, K.AK, [[-21.9, -20.9, F2 + 1.15, F2 + 2.55]]]]) sh(-3.9, z0, -3.9, z1, F2, 9.4, c, op || null, true);   // the kitchen's sink window is in the side wall
   for (const [z0, z1, c] of [[ZK, -8.5, K.ST], [-23.5, ZK, K.KT]]) sh(3.9, z0, 3.9, z1, -0.05, F2, c);
   for (const [z0, z1, c] of [[-11.95, -8.5, K.GE], [-17.8, -11.95, K.LV], [-19.8, -17.8, K.LO], [-23.5, -19.8, K.TI]]) sh(3.9, z0, 3.9, z1, F2, 9.4, c);
   sh(-4, -23.4, -1.5, -23.4, -0.05, F2, K.RR, null, true); sh(-1.5, -23.4, 2.0, -23.4, -0.05, F2, K.SG, null, true); sh(2.0, -23.4, 4, -23.4, -0.05, F2, K.KT, [[2.05, 3.05, F1, 2.37]], true);
@@ -90,7 +90,8 @@ function buildBobsInside() {
       const words = BURGERS[DYN.burgerIdx].toUpperCase().split(' '), lines = []; let ln = ''; for (const wd of words) { if ((ln + ' ' + wd).trim().length > 11 && ln) { lines.push(ln); ln = wd; } else ln = (ln + ' ' + wd).trim(); } lines.push(ln);
       lines.forEach((l, i) => txt(x, l, cw / 2, ch * (0.37 + i * 0.105), { size: ch * 0.085, fill: '#F4F1EA', fam: F.ui, weight: 600, maxW: cw * 0.86 })); txt(x, '$5.95', cw / 2, ch * 0.9, { size: ch * 0.1, fill: '#F4F1EA', fam: F.ui, weight: 700 });
     }); DYN.burgerSign = fe.sign(8.275, 1.525, 1.1, 1.55, 0.065, DYN.burgerTex, { id, glow: 0.9 }); }
-  fe.box(0.02, 3.2, 0.2, 0.45, 0.05, 0.5, '#2B2B30'); picture(fv, 0.7, 1.95, 0.6, 0.72, BL, '#8FCBEA'); fv.box(0.87, 2.25, 0.26, 0.1, 0.05, 0.056, '#C98A4B'); fv.box(0.87, 2.35, 0.26, 0.05, 0.05, 0.056, '#7A4B2A');
+  fe.box(0.02, 3.2, 0.2, 0.45, 0.05, 0.5, '#2B2B30');
+  { const ph = fe.box(7.97, 1.55, 0.17, 0.3, 0, 0.07, '#6F8F5A'); fe.box(7.99, 1.6, 0.13, 0.22, 0.07, 0.12, '#5E7D4B'); fe.box(8.045, 1.85, 0.02, 2.0, 0, 0.03, '#9AA2A9', { id: ph }); fe.box(8.05, 1.05, 0.012, 0.5, 0.04, 0.052, '#5E7D4B', { id: ph }); }   // the green wall phone on its conduit picture(fv, 0.7, 1.95, 0.6, 0.72, BL, '#8FCBEA'); fv.box(0.87, 2.25, 0.26, 0.1, 0.05, 0.056, '#C98A4B'); fv.box(0.87, 2.35, 0.26, 0.05, 0.05, 0.056, '#7A4B2A');
   fv.box(1.6, 3.3, 0.36, 0.5, 0, 0.3, '#3A3A40'); fv.cyl(1.78, 3.45, 0.3, 0.1, 0.02, '#1E1E22', { seg: 10 });
   fn.sign(2.3, 1.5, 0.32, 0.36, 0.012, mkTex(0.32, 0.36, (x, cw, ch) => { plate(x, cw, ch, BL, '#F4F1EA', ch * 0.05); x.fillStyle = '#F4F1EA'; for (const [cx, skirt] of [[0.3, 0], [0.7, 1]]) { x.beginPath(); x.arc(cw * cx, ch * 0.25, ch * 0.08, 0, 7); x.fill(); x.beginPath(); if (skirt) { x.moveTo(cw * cx, ch * 0.36); x.lineTo(cw * (cx + 0.17), ch * 0.72); x.lineTo(cw * (cx - 0.17), ch * 0.72); } else x.rect(cw * (cx - 0.1), ch * 0.37, cw * 0.2, ch * 0.36); x.fill(); x.fillRect(cw * (cx - 0.08), ch * 0.7, cw * 0.06, ch * 0.2); x.fillRect(cw * (cx + 0.02), ch * 0.7, cw * 0.06, ch * 0.2); } }));
   fn.sign(3.5, 2.36, 0.7, 0.16, 0.012, mkTex(0.7, 0.16, (x, cw, ch) => { plate(x, cw, ch, '#F4F1EA', '#2B2B30', ch * 0.07); txt(x, 'EMPLOYEES ONLY', cw / 2, ch * 0.56, { size: ch * 0.56, fill: '#2B2B30', fam: F.ui, weight: 700, maxW: cw * 0.9 }); }));
