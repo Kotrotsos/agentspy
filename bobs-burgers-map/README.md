@@ -18,6 +18,7 @@ street grid, parks, beach, piers and Wonder Wharf.
 - `js/world-a.js` to `js/world-e.js`: the hand-built block, street furniture, world assembly and walking surface.
 - `js/world-f.js`, `js/world-g.js`: the restaurant interior, basement and apartment.
 - `js/world-h.js`, `js/world-i.js`: the generated town, its landmarks and Wonder Wharf.
+- `js/world-j.js`, `js/world-k.js`: Wonder Wharf's rides, stalls and signs. The first holds what the series' own stills show (entrance, game tents, Fun House, the shark, carousel, Queezy Queen, Tickle Boat); the second what the film shows (Mole Hill, Sky Hammer, bandshell, food court, pier stalls) plus rides the fan wiki only names.
 - `js/app-render.js`: renderer, shadows and the ink pass. `js/app-ui.js`: cameras, walking and controls.
 
 ## Sources and limits

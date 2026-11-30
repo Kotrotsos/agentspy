@@ -219,7 +219,7 @@ function door(x, y, z, a0, a1, w, h, kind, color, o) {
 }
 
 // ---------- one shared texture for the business name signs across town ----------
-const ATLAS = { cells: [], pos: [], nor: [], uv: [], id: [], CW: 400, CH: 44, COLS: 5, S: 2048 };
+const ATLAS = { cells: [], pos: [], nor: [], uv: [], id: [], CW: 340, CH: 44, COLS: 6, S: 2048 };
 const SIGN_STYLES = [['#FBF3D0', '#2B2320', 0], ['#2F5FAE', '#F7F1D0', 0], ['#C8362F', '#FFF6D8', 0], ['#2E7D4F', '#FDF6D8', 0], ['#F6C6D4', '#9B2C55', 1], ['#3B2A4A', '#F7D774', 0], ['#F7E948', '#C8362F', 0], ['#F4F1EA', '#2F5FAE', 1], ['#2B2320', '#F7E948', 0], ['#F2A65A', '#3B2A22', 0]];
 function atlasSign(f, u, v, w, h, d, text, n) {
   const A = ATLAS, i = A.cells.length, cx = (i % A.COLS) * A.CW, cy = Math.floor(i / A.COLS) * A.CH, frac = Math.min(1, (w / h) / (A.CW / A.CH));

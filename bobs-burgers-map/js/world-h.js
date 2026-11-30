@@ -16,11 +16,13 @@ function place(n, x, z, top, fx, fz, yaw) { TOWN_PLACES[n] = { n, name: TOWN.nam
 
 function buildTownGround() {
   GRID = new Uint8Array(GW * GH); const ids = G_COL.map(() => newId());
-  for (const [c, a0, b0, a1, v1] of TOWN.ground) {
+  for (const [c0, a0, b0, a1, v1] of TOWN.ground) {
     const u0 = Math.max(a0, 13), u1 = Math.min(a1, 1988), v0 = Math.max(b0, 13); if (u1 <= u0 || v1 <= v0) continue;   // the map's black frame is not ground
+    const c = (c0 === 1 || c0 === 2 || c0 === 8) && u0 >= 570 && u1 <= 1037 && v0 >= 795 && v1 <= 902 ? GK.DECK : c0;   // the coaster's outline on the map is drawing, not paving
     for (let v = v0; v < v1; v++) GRID.fill(c, v * GW + u0, v * GW + u1);
     const x0 = wx(v1), x1 = wx(v0), z0 = wz(u0), z1 = wz(u1); cur = chunk((x0 + x1) / 2, (z0 + z1) / 2);
     slab(x0 - 0.05, z0 - 0.05, x1 + 0.05, z1 + 0.05, c === GK.DECK ? -0.3 : -2.2, G_Y[c], G_COL[c], { id: ids[c] });   // slight overlap so no cracks open between neighbouring slabs
+    if (c === GK.DECK && x1 - x0 > 1.5) for (let z = Math.ceil(z0 / 1.7) * 1.7; z < z1; z += 1.7) slab(x0, z - 0.05, x1, z + 0.05, G_Y[c], G_Y[c] + 0.004, '#A27F55', { id: ids[c] });   // plank seams, running out to sea as in the show
   }
   // rails where the boardwalk meets open water, and piles underneath
   const wet = (u, v) => { const c = u < 0 || u >= GW || v < 0 || v >= GH ? 6 : GRID[v * GW + u]; return c === 6; }, rid = newId();
@@ -107,7 +109,8 @@ function buildTownLots() {
     const o = { n, name, near, wall, trim: dark ? mixc(wall, '#FFFFFF', 0.45) : hex ? mixc(wall, '#FFFFFF', 0.6) : pick(TRIMS), roof: hex ? mixc(wall, '#55545C', 0.45) : '#CFCBC2', door: pick(['#5B3A2A', '#3E2A22', '#2E4C96', '#7A2A2A', '#3F6B4F']), band: mixc(wall, '#2B2320', 0.35) };
     let top;
     if (n && TOWN_CUSTOM[n]) top = TOWN_CUSTOM[n](L, rects, o);
-    else if (under === GK.DECK && !n && L.cx < -70) { if (Math.abs(wu(L.cz) - 750) < 14 && Math.abs(wv(L.cx) - 873) < 14) { top = carousel(L.cx, L.cz); } else { const c = stallCols[si++ % stallCols.length]; wharfStall(L.f, L.W, L.D, c[0], c[1]); top = 3.6; } }
+    else if (under === GK.DECK && !n && L.cx < -70) { if ((Math.abs(wu(L.cz) - 750) < 14 && Math.abs(wv(L.cx) - 873) < 14) || hex === '56392a' || hex === '693b14') continue;   // the bandshell and the Horror House are built by hand
+      const c = stallCols[si % stallCols.length], nm = ['Arcade', 'Ring Toss', 'Balloon Darts', 'Prize Wheel'][si++ % 4]; wharfStall(L.f, L.W, L.D, c[0], c[1], nm, si + 1); top = 3.6; }
     else if (kind === 'b' || BIGSPEC[n]) top = townBig(L, rects, Object.assign(o, { h: 6.5 + rnd() * 3 }, BIGSPEC[n]));
     else if (kind === 'h') top = townHouse(L, Object.assign(o, { tall: rnd() < 0.55, roof: hex ? mixc(wall, '#3B3B42', 0.6) : pick(['#6A4A44', '#55545C', '#7A5A4A', '#4F5A66']), wall: hex ? wall : pick(['#F1E7C9', '#D9E3EC', '#E9D2C0', '#DDE8D2', '#F2DDE4']) }));
     else top = townRow(L, Object.assign(o, { floors: TALLROW[n] || (rnd() < 0.3 ? 3 : 2), shop: !!n && !/House|Apartment|Apt/.test(name) || (!n && rnd() < 0.35) }));

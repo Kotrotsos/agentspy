@@ -5,13 +5,18 @@ function ellipse(x, y, z, rx, rz, t, color, o) { return addGeo(G.cyl(28), M(x, y
 function flag(x, z, h, col) { const id = cyl(x, CURB, z, 0.07, h, '#D9D9D4', { seg: 6 }); box(x + 0.75, CURB + h - 1.0, z, 1.5, 0.9, 0.04, col || '#C8362F'); }
 function sailboat(x, z, ry, hull) { const id = addGeo(G.box, M(x, -0.9, z, 6.5, 0.9, 2.1, 0, ry), hull || '#F4F1EA'); addGeo(G.box, M(x - Math.cos(ry) * 0.6, -0.2, z + Math.sin(ry) * 0.6, 2.4, 0.7, 1.5, 0, ry), '#E8E2D0', { id }); cyl(x, -0.5, z, 0.06, 7.5, '#C9C6BE', { seg: 5 }); addGeo(G.box, M(x + Math.cos(ry) * 1.3, 3.2, z - Math.sin(ry) * 1.3, 2.6, 5.2, 0.04, 0, ry), '#FFFFFF'); }
 
-function carousel(x, z) {
-  const cols = ['#D8342C', '#F7D94A', '#3F7FD0', '#3FA65A', '#F08A2C', '#C06AD0']; cyl(x, CURB, z, 6, 0.4, '#C94F7C', { seg: 20 }); cyl(x, CURB + 0.4, z, 0.9, 4.2, '#F7D94A', { seg: 10 }); const rid = cyl(x, CURB + 4.3, z, 6.3, 0.45, '#F4F1EA', { seg: 20 });
-  for (let i = 0; i < 12; i++) { addGeo(G.cyl(2, 0.02, i * Math.PI / 6, Math.PI / 6), M(x, CURB + 6.1, z, 12.8, 2.7, 12.8), cols[i % 6], { id: rid }); const a = i * Math.PI / 6 + 0.2, hx = x + Math.sin(a) * 4.6, hz = z + Math.cos(a) * 4.6; cyl(hx, CURB + 0.4, hz, 0.05, 3.9, '#D9D9D4', { seg: 5 }); box(hx, CURB + 1.3 + (i % 2) * 0.5, hz, 1.1, 0.55, 0.35, pick(['#F4F1EA', '#C98A4B', '#6B4A2E', '#E8B98A']), { ry: a + Math.PI / 2 }); }
-  sph(x, CURB + 7.6, z, 0.6, 0.6, 0.6, '#F7D94A'); solid(x - 4.3, z - 4.3, x + 4.3, z + 4.3); label('Carousel', x, 10, z); return 8;
+function carousel(x, z) { // after the series' aerial: red scalloped canopy over a striped top, pink steps, horses in every colour, a red flag
+  const cols = ['#3F9FD8', '#F7D94A', '#3FA65A', '#E86AB0', '#F4F1EA', '#8A4BC0'], RD = '#D8342C';
+  cyl(x, DK, z, 5.3, 0.22, '#F2A0A8', { seg: 24 }); cyl(x, DK + 0.22, z, 4.9, 0.22, '#F7B8BC', { seg: 24 }); cyl(x, DK + 0.44, z, 1.0, 3.9, '#F7D94A', { seg: 12 });
+  const rid = cyl(x, DK + 4.2, z, 5.1, 0.75, RD, { seg: 24 }); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; addGeo(G.cyl(10, 1, -Math.PI / 2, Math.PI), M(x + Math.cos(a) * 5.1, DK + 4.22, z + Math.sin(a) * 5.1, 1.95, 0.14, 1.3, Math.PI / 2, Math.PI / 2 - a), RD, { id: rid }); addGeo(G.sphLo, M(x + Math.cos(a) * 5.16, DK + 4.6, z + Math.sin(a) * 5.16, 0.7, 0.34, 0.7), '#F7C9C0', { night: '#FFF2A0', emit: 1 }); }
+  const u = newId(); for (let i = 0; i < 16; i++) addGeo(G.cyl(2, 0.02, i * Math.PI / 8, Math.PI / 8), M(x, DK + 4.95 + 1.0, z, 10.4, 2.0, 10.4), cols[i % 6], { id: u });
+  cyl(x, DK + 6.9, z, 0.05, 1.6, '#8E959B', { seg: 4 }); box(x + 0.45, DK + 8.1, z, 0.9, 0.5, 0.03, RD);
+  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + 0.2, r = i % 2 ? 3.9 : 2.8, hx = x + Math.cos(a) * r, hz = z + Math.sin(a) * r, y = DK + 1.25 + (i % 3) * 0.35, ry = Math.PI / 2 - a, c = ['#D8342C', '#F7D94A', '#3FA65A', '#E86AB0', '#3F9FD8', '#F4F1EA', '#C98A4B'][i % 7], t = [Math.sin(ry), Math.cos(ry)];
+    cyl(hx, DK + 0.44, hz, 0.04, 3.8, '#D9D9D4', { seg: 5 }); const h = addGeo(G.box, M(hx, y, hz, 0.36, 0.5, 1.15, 0, ry), c); addGeo(G.box, M(hx + t[0] * 0.62, y + 0.42, hz + t[1] * 0.62, 0.26, 0.62, 0.3, 0.5, ry), c, { id: h }); addGeo(G.box, M(hx + t[0] * 0.86, y + 0.66, hz + t[1] * 0.86, 0.24, 0.26, 0.5, 0, ry), c, { id: h }); for (const k of [-0.4, 0.4]) addGeo(G.box, M(hx + t[0] * k, y - 0.5, hz + t[1] * k, 0.3, 0.55, 0.12, 0, ry), c, { id: h }); }
+  solid(x - 4.4, z - 4.4, x + 4.4, z + 4.4); return 8;
 }
 function coaster() { // the Scream-I-Cane, white timber, on the Pesto's side of the entrance as on the map and in the show
-  const s = siteM(212), z0 = Math.max(s.z0, 12), z1 = s.z1, x0 = s.x0 + 4, x1 = s.x1 - 5, P2 = (a, b, h) => new T.Vector3(x0 + (x1 - x0) * a, h, z0 + (z1 - z0) * b);
+  const s = siteM(212), z0 = Math.max(s.z0, 16), z1 = s.z1, x0 = s.x0 + 4, x1 = -86, P2 = (a, b, h) => new T.Vector3(x0 + (x1 - x0) * a, h, z0 + (z1 - z0) * b);
   const pts = [P2(0.9, 0.05, 5), P2(0.95, 0.5, 15), P2(0.88, 0.95, 6), P2(0.5, 0.98, 17), P2(0.1, 0.92, 9), P2(0.05, 0.5, 5), P2(0.3, 0.2, 12), P2(0.55, 0.45, 5), P2(0.7, 0.72, 10), P2(0.4, 0.7, 4), P2(0.25, 0.45, 8), P2(0.6, 0.12, 4)];
   const cv = new T.CatmullRomCurve3(pts, true, 'catmullrom', 0.5), N = 130, P = cv.getSpacedPoints(N), Wt = C.white, rid = newId(), sid = newId(); let prev = null;
   for (let i = 0; i < N; i++) { const a = P[i], b = P[i + 1], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l * 0.55, nz = tx / l * 0.55;
@@ -19,6 +24,8 @@ function coaster() { // the Scream-I-Cane, white timber, on the Pesto's side of 
     beam([a.x - nx * 1.3, a.y - 0.12, a.z - nz * 1.3], [a.x + nx * 1.3, a.y - 0.12, a.z + nz * 1.3], 0.12, Wt, { id: sid });
     if (i % 2 === 0) { for (const k of [-1, 1]) { const px = a.x + nx * k * 1.25, pz = a.z + nz * k * 1.25; beam([px, CURB, pz], [px, a.y - 0.1, pz], 0.24, Wt, { id: sid }); }
       if (prev) { for (let h = 2.2; h < Math.min(a.y, prev.y) - 0.6; h += 2.6) beam([prev.x, h, prev.z], [a.x, h, a.z], 0.16, Wt, { id: sid }); if (Math.min(a.y, prev.y) > 3) beam([prev.x, CURB, prev.z], [a.x, Math.min(a.y, prev.y) - 0.6, a.z], 0.14, Wt, { id: sid }); } prev = a; } }
+  for (const k of [9, 11, 13]) { const a = P[k], b = P[k + 1], c = beam([a.x, a.y + 0.75, a.z], [b.x, b.y + 0.75, b.z], 1.3, '#C2337A', { t2: 0.95 }); beam([a.x, a.y + 1.3, a.z], [b.x, b.y + 1.3, b.z], 1.1, '#F2A0C8', { t2: 0.12, id: c }); }   // the magenta train on the lift hill
+  { const p = P[0], px = p.x + 3.3, pz = p.z + 2.4, py = p.y - 0.9, id = box(px, py - 0.3, pz, 4.4, 0.3, 9, C.wood); for (const [a, b] of [[-2, -4.2], [2, -4.2], [-2, 4.2], [2, 4.2]]) box(px + a, DK, pz + b, 0.25, py - 0.3 - DK, 0.25, Wt, { id }); box(px + 0.6, py, pz + 3, 2.6, 2.3, 2.6, '#B5503A'); addGeo(G.cyl(4, 0.05), M(px + 0.6, py + 2.3 + 0.75, pz + 3, 4.8, 1.5, 4.8, 0, Math.PI / 4), '#D8342C'); beam([px + 1.2, DK, pz - 10.5], [px + 1.2, py - 0.15, pz - 4.5], 1.6, C.wood, { t2: 0.2, id }); const r = newId(); for (const s2 of [-1, 1]) beam([px + 1.2 + s2 * 0.8, DK + 1, pz - 10.5], [px + 1.2 + s2 * 0.8, py + 0.9, pz - 4.5], 0.08, Wt, { id: r }); }
   solid(x0 - 1, z0 - 1, x1 + 1, z1 + 1); place(212, (x0 + x1) / 2, (z0 + z1) / 2, 19, x1 + 3, z0 - 3, -Math.PI / 4);
 }
 function ballpark() { // home plate in the corner nearest the avenue and the sea, stands along both foul lines, as drawn on the map
@@ -38,13 +45,7 @@ function buildWharf() {
   for (const s of [-1, 1]) { box(XF, CURB, s * 4.6, 1.1, 5.4, 1.1, Yc); box(XF, CURB + 5.4, s * 4.6, 1.4, 0.3, 1.4, '#E0B030'); solid(XF - 0.6, s * 4.6 - 0.6, XF + 0.6, s * 4.6 + 0.6); }
   const tex = mkTex(8.4, 2.6, (x, cw, ch) => { x.fillStyle = Yc; x.fillRect(0, 0, cw, ch); arcText(x, 'WONDER', cw / 2, ch * 2.2, ch * 1.75, ch * 0.34, F.caps, '#D8342C', '#7A1F18'); txt(x, 'WHARF', cw / 2, ch * 0.78, { size: ch * 0.34, fill: '#D8342C', stroke: '#7A1F18', lw: ch * 0.02 }); });
   for (const dir of ['e', 'w']) { const f = Facade(dir === 'e' ? XF + 0.25 : XF - 0.25, dir === 'e' ? 4.6 : -4.6, dir), id = f.box(0, 4.6, 9.2, 1.5, -0.25, 0, Yc); f.disc(4.6, 6.1, -0.25, 4.6, 0.25, Yc, { half: 'top', sy: 0.42, id }); f.sign(0.4, 4.7, 8.4, 2.6, 0.012, tex, { id }); for (let i = 0; i < 13; i++) { const a = Math.PI * (i + .5) / 13; f.sph(4.6 - Math.cos(a) * 4.45, 6.12 + Math.sin(a) * 1.82, 0.05, 0.22, 0.22, 0.2, '#FFF6C2', { night: '#FFF2A0', emit: 1 }); } }
-  { const x = -79, z = -12; cyl(x, CURB, z, 1.7, 2.6, '#3F6FC0', { seg: 10 }); cyl(x, CURB + 2.6, z, 2.1, 1.8, '#27418F', { seg: 10, top: 0.05 }); for (let i = 0; i < 6; i++) sph(x + Math.sin(i) * 1.2, CURB + 3.2 + (i % 2) * 0.4, z + Math.cos(i) * 1.2, 0.25, 0.25, 0.25, '#F7D94A'); solid(x - 1.5, z - 1.5, x + 1.5, z + 1.5); }
-  wharfStall(Facade(-72.6, -34, 'w'), 14, 1.6, '#D8342C', '#F7D94A'); solid(-72.6, -34, -71, -20);
-  for (const [u, v] of [[640, 860], [700, 870], [780, 880], [860, 885], [690, 808], [760, 850], [1010, 815], [620, 905], [700, 930]]) if (GRID[v * GW + u] === GK.DECK) streetLamp(wx(v), wz(u), '#3C6E64');
   coaster(); ballpark();
-  // pirate-ship swing and a drop tower, seen in the wharf's night skyline
-  { const x = wx(868), z = wz(690), id = newId(); for (const k of [-1, 1]) { beam([x, CURB, z + k * 5], [x, 11, z], 0.4, '#C8362F', { id }); beam([x + 2.4, CURB, z + k * 5], [x, 11, z], 0.3, '#C8362F', { id }); } addGeo(G.cyl(12, 1, Math.PI / 2 + 0.5, Math.PI - 1), M(x, 6.2, z, 11, 2.2, 11, 0, 0, Math.PI / 2), '#7A4B2A'); solid(x - 1.5, z - 5.5, x + 2.8, z + 5.5); label('Ships and Giggles', x, 13, z);
-    const tx = wx(845), tz = wz(972) - 30, tid = cyl(tx, CURB, tz + 0, 0.7, 26, '#8A4BC0', { seg: 8 }); cyl(tx, CURB + 9, tz, 2.2, 1.3, '#F7D94A', { seg: 12 }); cyl(tx, CURB + 26, tz, 1.4, 1.2, '#D8342C', { seg: 8 }); solid(tx - 1.5, tz - 1.5, tx + 1.5, tz + 1.5); }
   place(210, wx(880), wz(693), 2, -78, 0, Math.PI / 2);
 }
 

@@ -5,8 +5,9 @@ function buildWheel() { // returns {wheel: batch, car: batch}; the app spins the
   const R = WHEEL.R, O = C.wheelO, wheel = newBatch(), car = newBatch(); cur = wheel; const id = newId(), N = 16;
   for (const sx of [-1, 1]) for (let i = 0; i < N; i++) { const a = i * 2 * Math.PI / N, b = (i + 1) * 2 * Math.PI / N, p = (t, r) => [sx * 1.0, Math.cos(t) * r, Math.sin(t) * r];
     beam(p(a, R), p(b, R), 0.42, O, { id }); beam(p(a, R * 0.62), p(b, R * 0.62), 0.22, O, { id }); beam([sx * 0.9, 0, 0], p(a, R), 0.24, i % 2 ? O : '#F4A950', { id });
-    if (sx > 0) { beam([-1, Math.cos(a) * R, Math.sin(a) * R], [1, Math.cos(a) * R, Math.sin(a) * R], 0.14, '#C9C6BE', { id }); sph(1.2, Math.cos(a) * R, Math.sin(a) * R, 0.4, 0.4, 0.4, '#FFF6C2', { night: '#FFF2A0', emit: 1 }); } }
-  cyl(0, -1.3, 0, 1.5, 2.6, C.wheelP, { seg: 12, rz: Math.PI / 2 });
+    if (sx > 0) beam([-1, Math.cos(a) * R, Math.sin(a) * R], [1, Math.cos(a) * R, Math.sin(a) * R], 0.14, '#C9C6BE', { id });
+    for (const k of [0, 0.5]) { const t = a + k * 2 * Math.PI / N, lc = ['#3FBF6A', '#F7D94A', '#3F7FD0', '#E86AB0', '#F4F1EA'][(i * 2 + k * 2) % 5]; addGeo(G.sphLo, M(sx * 1.22, Math.cos(t) * R, Math.sin(t) * R, 0.44, 0.44, 0.44), lc, { night: lc, emit: 1 }); } }
+  cyl(0, -1.3, 0, 1.5, 2.6, C.wheelP, { seg: 12, rz: Math.PI / 2 }); for (const sx of [-1, 1]) { addGeo(G.sphLo, M(sx * 1.4, 0, 0, 0.7, 1.9, 1.9), '#B88AD8'); for (let i = 0; i < 10; i++) { const t = i * Math.PI / 5, lc = ['#D8342C', '#3F7FD0', '#3FBF6A', '#F7D94A'][i % 4]; addGeo(G.sphLo, M(sx * 1.25, Math.cos(t) * 2.6, Math.sin(t) * 2.6, 0.3, 0.3, 0.3), lc, { night: lc, emit: 1 }); } }
   cur = car; const cid = box(0, -2.3, 0, 1.5, 1.1, 1.7, '#D8342C'); box(0, -1.2, 0, 1.6, 0.12, 1.8, '#F4F1EA', { id: cid }); for (const z of [-0.8, 0.8]) box(0, -1.2, z, 0.08, 1.2, 0.08, '#C9C6BE', { id: cid }); box(0, -0.15, 0, 1.7, 0.2, 1.9, '#F7D94A');
   cur = WORLD; return { wheel, car };
 }
