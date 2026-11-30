@@ -205,7 +205,7 @@ function door(x, y, z, a0, a1, w, h, kind, color, o) {
   o = o || {}; const keep = cur, b = newBatch(); cur = b; const id = newId(), t = 0.05;
   if (kind === 'glass') { for (const [bx, by, bw, bh] of [[0, 0, 0.09, h], [w - 0.09, 0, 0.09, h], [0.09, 0, w - 0.18, 0.12], [0.09, h - 0.09, w - 0.18, 0.09]]) box(bx + bw / 2, by, 0, bw, bh, t, color, { id }); box(w / 2, 0.12, 0, w - 0.18, h - 0.21, 0.02, C.glass, { night: C.lit, emit: 1 }); box(w - 0.16, h * 0.42, 0, 0.05, 0.4, 0.12, '#70777E', { id }); }
   else { box(w / 2, 0, 0, w, h, t, color, { id }); const cols = o.cols || 2, rows = o.rows || 3, pw = (w - 0.1 * (cols + 1)) / cols, ph = (h - 0.2 - 0.1 * rows) / rows;
-    if (kind === 'port') { for (const s of [-1, 1]) addGeo(G.cyl(14), M(w / 2, h * 0.68, s * 0.03, 0.46, 0.02, 0.46, Math.PI / 2), '#BFE3F2'); box(w / 2, h * 0.38, 0, w - 0.2, 0.5, t + 0.02, o.panel || '#B9C0C6'); }
+    if (kind === 'port') { for (const s of [-1, 1]) addGeo(G.cyl(16), M(w / 2, h * 0.68, s * 0.03, 0.36, 0.02, 0.62, Math.PI / 2), '#BFE3F2'); box(w / 2, h * 0.38, 0, w - 0.2, 0.5, t + 0.02, o.panel || '#B9C0C6'); }
     else if (kind === 'panel') for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) box(0.1 + i * (pw + 0.1) + pw / 2, 0.15 + j * (ph + 0.1), 0, pw, ph, t + 0.03, o.panel || color);
     for (const s of [-1, 1]) box(w - 0.12, h * 0.45, s * 0.05, 0.07, 0.07, 0.07, o.knob || '#D9B24A', { id }); }
   cur = keep; const d = { b, x, y, z, a0, a1, w, signs: [] }; DYN.doors.push(d); return d;

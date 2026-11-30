@@ -2,7 +2,7 @@
 /* Inside Bob's Burgers, ground floor and basement. Interior runs x -3.8..3.8, z -23.3 (alley) .. -8.7 (street).
    Layout follows the show's dining-room stills: counter and stools running front to back, booths on the door side,
    and the wall behind the counter carrying the porthole door, the pass-through to the grill and the Burger of the Day board. */
-const IC = { IN: '#F4EFC2', BL: '#2F5FAE', ST: '#E9DFA8', KT: '#EFEAD0', RR: '#474B55', SG: '#D9D2B8', BS: '#8E9096', LV: '#EBDD8E', GE: '#8DB6D9', OR: '#BFB2D6', BA: '#A9D6D0', AK: '#F0E3A0', TI: '#E3B7D6', LO: '#9CCB7A', CEIL: '#F7F4DC', STEEL: '#B9C0C6' };
+const IC = { IN: '#F4EFC2', BL: '#2F5FAE', ST: '#E9DFA8', KT: '#F6ECB0', RR: '#474B55', SG: '#D9D2B8', BS: '#8E9096', LV: '#EBDD8E', GE: '#8DB6D9', OR: '#B8ACC8', BA: '#EDE8D8', AK: '#F0E3A0', TI: '#F4B6C6', LO: '#D2BDE6', CEIL: '#F7F4DC', STEEL: '#B9C0C6' };
 const BURGERS = ['Topless the Morning to You Burger', 'New Bacon-ings Burger', 'Foot Feta-ish Burger', 'Poutine on the Ritz Burger', 'Chard to a Crisp Burger', 'Kales from the Crypt Burger', 'Rest in Peas Burger', 'Bet It All on Black Garlic Burger', 'Baby You Can Chive My Car Burger'];
 DYN.burgerIdx = 0;
 function band(f, v, h, spans, color, d) { const id = newId(); for (const [a, b] of spans) f.box(a, v, b - a, h, 0, d || 0.015, color, { id }); }
@@ -32,21 +32,22 @@ function buildBobsInside() {
   const fin = (x0, z0, x1, z1, col, id) => box((x0 + x1) / 2, F1 - 0.02, (z0 + z1) / 2, x1 - x0, 0.022, z1 - z0, col, { id });
   fin(-3.8, -16.4, 2.15, -8.7, '#A9CBA0'); fin(-3.53, -8.7, -2.37, -8.5, C.silver);
   const kf = newId(), TC = '#B8694A'; fin(2.25, -16.5, 3.8, -12.9, TC, kf); fin(-1.8, -19.0, 3.8, -16.5, TC, kf); fin(0.2, -23.3, 3.8, -19.0, TC, kf); fin(2.05, -23.5, 3.05, -23.3, C.silver);
-  fin(-3.8, -19.0, -1.9, -16.5, '#2E3138'); fin(-3.8, -22.1, 0.1, -19.1, '#B9B4A6'); fin(2.25, -9.3, 3.8, -8.5, '#A9743E');
+  fin(-3.8, -19.0, -1.9, -16.5, '#2E3138'); { const id = newId(); fin(-3.8, -20.7, 0.1, -19.1, '#B9B4A6', id); fin(-3.8, -22.1, -1.65, -20.7, '#B9B4A6', id); } fin(-1.55, -22.1, 0.1, -20.75, '#C9D3D6'); fin(2.25, -9.3, 3.8, -8.5, '#A9743E');
   // ---------- partitions ----------
   W({ x0: 2.2, x1: 2.2, z0: -12.9, z1: -8.7, y0: F1, y1: F2, ca: K.IN, cb: K.ST });
   W({ x0: 2.2, x1: 2.2, z0: -16.45, z1: -12.9, y0: F1, y1: F2, ca: K.IN, cb: K.KT, open: [[-15.95, -15.05, F1, 2.25, K.BL], [-14.6, -13.0, 1.22, 2.25, K.BL]] });
   W({ x0: 2.25, x1: 3.8, z0: -12.9, z1: -12.9, y0: F1, y1: stairY(-12.9) - 0.1, ca: K.KT, cb: K.ST });
   W({ x0: -3.8, x1: -1.85, z0: -16.45, z1: -16.45, y0: F1, y1: C1, ca: K.RR, cb: K.IN, open: [[-3.3, -2.45, F1, 2.25, K.BL]] }); W({ x0: -1.85, x1: 2.2, z0: -16.45, z1: -16.45, y0: F1, y1: C1, ca: K.KT, cb: K.IN });
   W({ x0: -1.85, x1: -1.85, z0: -19.05, z1: -16.5, y0: F1, y1: C1, ca: K.RR, cb: K.KT }); W({ x0: -3.8, x1: -1.85, z0: -19.05, z1: -19.05, y0: F1, y1: C1, ca: K.SG, cb: K.RR }); W({ x0: -1.85, x1: 0.15, z0: -19.05, z1: -19.05, y0: F1, y1: C1, ca: K.SG, cb: K.KT });
-  W({ x0: 0.15, x1: 0.15, z0: -23.3, z1: -19.05, y0: F1, y1: C1, ca: K.SG, cb: K.KT, open: [[-23.2, -22.3, F1, 2.25, '#C9C2A6'], [-20.6, -19.7, F1, 2.25, '#C9C2A6']] });
+  W({ x0: 0.15, x1: 0.15, z0: -23.3, z1: -19.05, y0: F1, y1: C1, ca: K.SG, cb: K.KT, open: [[-23.2, -22.3, F1, 2.25, '#C9C2A6'], [-21.6, -20.8, F1, 2.25, '#C9C2A6'], [-20.6, -19.7, F1, 2.25, '#C9C2A6']] });
+  W({ x0: -1.6, x1: -1.6, z0: -22.15, z1: -20.7, y0: F1, y1: C1, ca: K.SG, cb: K.SG }); W({ x0: -1.6, x1: 0.15, z0: -20.7, z1: -20.7, y0: F1, y1: C1, ca: K.SG, cb: K.SG });
   W({ x0: -3.8, x1: 0.15, z0: -22.15, z1: -22.15, y0: F1, y1: C1, ca: K.SG, cb: K.SG }); W({ x0: -3.2, x1: 3.8, z0: -22.15, z1: -22.15, y0: FB, y1: -0.25, ca: K.BS, cb: K.BS });
-  door(2.2, F1, -15.95, -Math.PI / 2, -0.12, 0.9, 2.1, 'port', '#B5503A'); door(-3.3, F1, -16.45, 0, 1.45, 0.85, 2.1, 'panel', '#6F86A6', { cols: 1, rows: 2 });
-  door(0.15, F1, -19.7, Math.PI / 2, Math.PI - 0.12, 0.9, 2.1, 'panel', '#B9B4A6', { cols: 1, rows: 2 }); door(0.15, F1, -22.3, Math.PI / 2, 0.12, 0.9, 2.1, 'panel', '#B9B4A6', { cols: 1, rows: 2 });
+  door(2.2, F1, -15.95, -Math.PI / 2, -0.12, 0.9, 2.1, 'port', '#C8362F'); door(-3.3, F1, -16.45, 0, 1.45, 0.85, 2.1, 'panel', '#A8322C', { cols: 1, rows: 2, panel: '#96271F' });
+  door(0.15, F1, -19.7, Math.PI / 2, Math.PI - 0.12, 0.9, 2.1, 'panel', '#B9B4A6', { cols: 1, rows: 2 }); door(0.15, F1, -22.3, Math.PI / 2, 0.12, 0.9, 2.1, 'panel', '#B9B4A6', { cols: 1, rows: 2 }); door(0.15, F1, -20.8, Math.PI / 2, Math.PI - 0.12, 0.8, 2.1, 'panel', '#B9B4A6', { cols: 1, rows: 2 });
 
   // ---------- dining room ----------
   const fw = Facade(-3.8, -8.7, 'e'), fe = Facade(2.15, -16.4, 'w'), fn = Facade(-3.8, -16.4, 's'), ff = Facade(2.15, -8.7, 'n'), BL = K.BL;
-  for (const [f, sp, lo] of [[fw, [[0, 7.7]]], [fe, [[0, 7.7]], [[0, 0.38], [1.42, 7.7]]], [fn, [[0, 5.95]], [[0, 0.43], [1.42, 5.95]]], [ff, [[0, 5.9]], [[0, 0.2], [4.1, 4.45], [5.75, 5.9]]]]) { band(f, 3.86, 0.34, sp, BL); band(f, F1, 0.14, lo || sp, BL); if (f !== fe) band(f, 1.12, 0.09, lo || sp, BL); }
+  for (const [f, sp, lo] of [[fw, [[0, 7.7]]], [fe, [[0, 7.7]], [[0, 0.38], [1.42, 7.7]]], [fn, [[0, 5.95]], [[0, 0.43], [1.42, 5.95]]], [ff, [[0, 5.9]], [[0, 0.2], [4.1, 4.45], [5.75, 5.9]]]]) { band(f, 3.86, 0.34, sp, BL); if (f === fe) band(f, F1, 0.14, lo, BL); else { band(f, F1, 0.97, lo || sp, '#5578C8', 0.02); band(f, 1.12, 0.09, lo || sp, BL, 0.035); } }
   ff.win(0.27, 0.86, 3.76, 2.52, { fr: BL, ft: 0.14, open: true, out: 0.06 }); ff.win(4.52, F1, 1.16, 2.57, { fr: '#8E959B', ft: 0.1, open: true, out: 0.05 }); ff.win(4.52, 2.84, 1.16, 0.5, { fr: '#8E959B', ft: 0.1, open: true, out: 0.05 });
   // booths along the door-side wall: red tufted benches, yellow bases, cream tables
   const RED = '#D8292B', YW = '#E3B94F', bz = [-10.95, -12.7, -14.45], back = z => { for (let i = 0; i < 4; i++) box(-3.65 + i * 0.3, F1 + 0.44, z, 0.29, 0.8, 0.11, RED); box(-3.2, F1, z, 1.2, 0.44, 0.12, YW); };
@@ -64,7 +65,8 @@ function buildBobsInside() {
     for (const z of [-11.5, -13.0, -14.5]) { cyl(0.3, F1 + 1.06, z, 0.035, 0.17, '#D62B2B', { seg: 8, top: 0.5 }); cyl(0.3, F1 + 1.06, z + 0.11, 0.035, 0.17, '#F2C230', { seg: 8, top: 0.5 }); box(0.32, F1 + 1.06, z - 0.16, 0.1, 0.11, 0.08, '#F4F1EA'); cyl(0.5, F1 + 1.06, z - 0.05, 0.025, 0.08, '#F4F1EA', { seg: 6 }); }
     const rid = box(1.5, F1 + 1.06, -10.6, 0.5, 0.2, 0.42, '#7C93B5'); box(1.5, F1 + 1.26, -10.68, 0.5, 0.2, 0.2, '#6A82A6', { id: rid }); box(1.5, F1 + 1.27, -10.5, 0.36, 0.03, 0.16, '#DCE3EC'); box(1.5, F1 + 1.46, -10.68, 0.26, 0.1, 0.05, '#2A3340', { night: '#8FE3A0', emit: 1 }); }
   // back cabinet with the coffee machine, under the board
-  { const id = box(1.93, F1, -11.95, 0.44, 0.9, 1.9, '#6F86A6'); box(1.93, F1 + 0.9, -11.95, 0.48, 0.05, 1.94, '#8FA3BF'); for (const z of [-12.6, -11.95, -11.3]) box(1.705, F1 + 0.12, z, 0.02, 0.66, 0.56, '#7C93B5'); solid(1.7, -12.92, 2.15, -10.98, F1, F1 + 1);
+  { const id = box(1.93, F1, -12.95, 0.44, 0.9, 3.9, '#6F86A6'); box(1.93, F1 + 0.9, -12.95, 0.48, 0.05, 3.94, '#8FA3BF'); for (let z = -14.55; z < -11.1; z += 0.65) box(1.705, F1 + 0.12, z, 0.02, 0.66, 0.56, '#7C93B5'); solid(1.7, -14.92, 2.15, -10.98, F1, F1 + 1);
+    const ss = box(1.93, F1 + 0.95, -14.68, 0.42, 0.72, 0.4, '#C9D0D6'); box(1.715, F1 + 1.42, -14.68, 0.02, 0.2, 0.34, '#4F86C6'); for (const z of [-14.78, -14.58]) box(1.69, F1 + 1.2, z, 0.06, 0.12, 0.05, '#70777E', { id: ss }); box(1.7, F1 + 0.98, -14.68, 0.1, 0.03, 0.34, '#8E959B', { id: ss });
     box(1.93, F1 + 0.95, -12.5, 0.3, 0.06, 0.34, '#2B2B30'); cyl(1.93, F1 + 1.01, -12.5, 0.1, 0.16, '#7A4B2A', { seg: 10, top: 0.8 }); box(1.99, F1 + 0.95, -12.24, 0.16, 0.34, 0.14, '#2B2B30'); for (const z of [-11.6, -11.45, -11.3]) cyl(1.95, F1 + 0.95, z, 0.045, 0.1, '#F4F1EA', { seg: 8 }); }
   // the wall behind the counter (u runs from the back corner toward the street)
   fe.box(1.7, 1.12, 1.8, 0.05, -0.2, 0.28, K.STEEL); fe.cyl(3.2, 1.17, 0.12, 0.07, 0.12, '#D9B24A', { seg: 8 });
@@ -80,8 +82,9 @@ function buildBobsInside() {
     }); DYN.burgerSign = fe.sign(4.825, 1.525, 1.1, 1.55, 0.065, DYN.burgerTex, { id, glow: 0.9 }); }
   picture(fe, 6.35, 1.95, 0.6, 0.72, '#2F5FAE', '#8FCBEA'); fe.box(6.52, 2.25, 0.26, 0.1, 0.05, 0.056, '#C98A4B'); fe.box(6.52, 2.35, 0.26, 0.05, 0.05, 0.056, '#7A4B2A');
   fe.box(7.3, 3.3, 0.36, 0.5, 0, 0.3, '#3A3A40'); fe.cyl(7.48, 3.45, 0.3, 0.1, 0.02, '#1E1E22', { seg: 10 }); fe.box(0.05, 3.2, 0.6, 0.45, 0.05, 0.5, '#2B2B30'); fe.box(0.1, 3.25, 0.5, 0.35, 0.5, 0.51, '#5F7C9A', { night: '#A8D0FF', emit: 1 });
-  fn.sign(0.6, 2.4, 0.7, 0.2, 0.012, mkTex(0.7, 0.2, (x, cw, ch) => { plate(x, cw, ch, '#F4F1EA', K.BL, ch * 0.08); txt(x, 'RESTROOM', cw / 2, ch * 0.56, { size: ch * 0.56, fill: K.BL, fam: F.ui, weight: 700, maxW: cw * 0.86 }); }));
-  fw.sign(0.25, 1.9, 0.9, 0.9, 0.012, mkTex(0.9, 0.9, (x, cw, ch) => { x.fillStyle = K.IN; x.fillRect(0, 0, cw, ch); x.strokeStyle = '#F2C230'; x.lineWidth = ch * 0.045; x.lineCap = 'round'; for (const [y, r] of [[0.3, 0.2], [0.72, 0.1]]) { x.beginPath(); x.ellipse(cw / 2, ch * y, cw * 0.36, ch * r, 0, y < 0.5 ? Math.PI : 0, y < 0.5 ? 2 * Math.PI : Math.PI); x.closePath(); x.stroke(); } txt(x, 'BURGERS', cw / 2, ch * 0.5, { size: ch * 0.2, fill: '#2F5FAE', fam: F.caps, maxW: cw * 0.72 }); }));
+  fn.sign(1.52, 1.5, 0.32, 0.36, 0.012, mkTex(0.32, 0.36, (x, cw, ch) => { plate(x, cw, ch, K.BL, '#F4F1EA', ch * 0.05); x.fillStyle = '#F4F1EA'; for (const [cx, skirt] of [[0.3, 0], [0.7, 1]]) { x.beginPath(); x.arc(cw * cx, ch * 0.25, ch * 0.08, 0, 7); x.fill(); x.beginPath(); if (skirt) { x.moveTo(cw * cx, ch * 0.36); x.lineTo(cw * (cx + 0.17), ch * 0.72); x.lineTo(cw * (cx - 0.17), ch * 0.72); } else x.rect(cw * (cx - 0.1), ch * 0.37, cw * 0.2, ch * 0.36); x.fill(); x.fillRect(cw * (cx - 0.08), ch * 0.7, cw * 0.06, ch * 0.2); x.fillRect(cw * (cx + 0.02), ch * 0.7, cw * 0.06, ch * 0.2); } }));
+  fw.sign(1.65, 2.05, 0.9, 0.9, 0.012, mkTex(0.9, 0.9, (x, cw, ch) => { x.fillStyle = K.IN; x.fillRect(0, 0, cw, ch); x.strokeStyle = '#F2C230'; x.lineWidth = ch * 0.045; x.lineCap = 'round'; for (const [y, r] of [[0.3, 0.2], [0.72, 0.1]]) { x.beginPath(); x.ellipse(cw / 2, ch * y, cw * 0.36, ch * r, 0, y < 0.5 ? Math.PI : 0, y < 0.5 ? 2 * Math.PI : Math.PI); x.closePath(); x.stroke(); } txt(x, 'BURGERS', cw / 2, ch * 0.5, { size: ch * 0.2, fill: '#2F5FAE', fam: F.caps, maxW: cw * 0.72 }); }));
+  { const id = fw.box(2.9, 1.72, 1.3, 1.5, 0, 0.04, K.BL); fw.sign(2.95, 1.77, 1.2, 1.4, 0.045, mkTex(1.2, 1.4, (x, cw, ch) => { x.fillStyle = '#F7F5EA'; x.fillRect(0, 0, cw, ch); [['REGULAR', '$5.00'], ['SPECIAL', '$5.95'], ['CHEESE', 'ADD .50'], ['FRIES', '$2.00'], ['SIDE SALAD', '$2.50'], ['SOFT DRINK', '$2.00'], ['BEER', '$4.00']].forEach(([a, b], i) => { const y = ch * (0.1 + i * 0.133); txt(x, a, cw * 0.08, y, { size: ch * 0.075, fill: K.BL, fam: F.ui, weight: 700, align: 'left', maxW: cw * 0.52 }); txt(x, b, cw * 0.93, y, { size: ch * 0.075, fill: K.BL, fam: F.ui, weight: 700, align: 'right', maxW: cw * 0.32 }); }); }), { id }); }
   for (const z of [-11.4, -12.8, -14.2]) { const id = cyl(0.4, C1 - 1.0, z, 0.012, 1.0, '#2B2B30', { seg: 5 }); cyl(0.4, C1 - 1.28, z, 0.3, 0.26, K.BL, { seg: 14, top: 0.3 }); cyl(0.4, C1 - 1.3, z, 0.27, 0.03, '#FFF3B0', { seg: 14, night: '#FFF6C8', emit: 1 }); }
   room('Dining room', -3.8, -16.4, 0.0, -8.7, F1); room('Behind the counter', 0.0, -16.4, 2.15, -8.7, F1);
 
@@ -99,17 +102,26 @@ function buildBobsInside() {
   { const S = K.STEEL, id = box(1.55, F1 + 0.84, -19.9, 0.95, 0.05, 2.0, S); for (const [a, b] of [[-.4, -.9], [.4, -.9], [.4, .9], [-.4, .9]]) box(1.55 + a, F1, -19.9 + b, 0.05, 0.84, 0.05, S, { id }); box(1.55, F1 + 0.25, -19.9, 0.9, 0.03, 1.9, S, { id }); solid(1.07, -20.9, 2.03, -18.9, F1, F1 + 0.95);
     box(1.55, F1 + 0.89, -20.4, 0.5, 0.03, 0.36, '#E3C99A'); cyl(1.4, F1 + 0.89, -19.6, 0.16, 0.14, '#DCE3EC', { seg: 12 }); for (let i = 0; i < 3; i++) cyl(1.75, F1 + 0.89, -19.3 - i * 0.2, 0.07, 0.06, '#E8B56A', { seg: 10 }); box(1.55, F1 + 0.28, -19.6, 0.5, 0.3, 0.5, '#B58A55'); }
   { const fs = Facade(0.1, -16.5, 'n', F1), S = K.STEEL, id = fs.box(0.2, 0, 1.6, 0.9, 0, 0.62, S); for (let i = 0; i < 3; i++) fs.box(0.26 + i * 0.5, 0.62, 0.46, 0.3, 0.06, 0.56, '#7E868C'); fs.box(0.2, 0.9, 1.6, 0.35, 0, 0.05, S, { id }); for (const u of [0.5, 1.5]) fs.box(u, 1.0, 0.04, 0.2, 0.05, 0.3, '#70777E'); const a = fs.pt(0.2, 0, 0), b = fs.pt(1.8, 0, 0.62); solid(a[0], a[2], b[0], b[2], F1, F1 + 1);
-    shelfUnit(Facade(-1.8, -16.6, 'e', F1), 0.1, 2.0, 2.0, 4, S, ['#B58A55', '#F4F1EA', '#D62B2B', '#F2C230', '#7FB85A']); picture(Facade(0.2, -19.0, 'e'), 0.5, 1.9, 0.5, 0.5, '#2B2B30', '#F4F1EA');
+    shelfUnit(Facade(-1.8, -16.6, 'e', F1), 0.1, 2.0, 2.0, 4, S, ['#B58A55', '#F4F1EA', '#D62B2B', '#F2C230', '#7FB85A']); Facade(0.2, -19.0, 'e').disc(1.15, 2.85, 0, 0.2, 0.04, '#2B2B30'); Facade(0.2, -19.0, 'e').disc(1.15, 2.85, 0.04, 0.17, 0.01, '#F4F1EA');
     const mb = cyl(3.45, F1, -22.9, 0.2, 0.32, '#F2C230', { seg: 10, top: 1.15 }); cyl(3.45, F1, -22.9, 0.025, 1.4, '#B58A55', { seg: 5, rz: 0.15 }); }
+  { const fp = Facade(-1.8, -19.0, 's', F1), id = fp.box(0.3, 2.05, 1.5, 0.04, 0.02, 0.1, '#70777E'); for (let i = 0; i < 4; i++) { fp.box(0.5 + i * 0.36, 1.78, 0.02, 0.27, 0.05, 0.07, '#70777E', { id }); fp.disc(0.51 + i * 0.36, 1.62, 0.03, 0.13 + (i % 2) * 0.03, 0.05, i % 2 ? '#3C3F45' : '#9AA2A9'); }
+    const ph = Facade(3.8, -16.5, 'w', F1).box(0.3, 1.25, 0.2, 0.34, 0, 0.09, '#E8DFC0'); }
   room('Grill', 2.25, -16.5, 3.8, -12.9, F1); room('Kitchen', -1.8, -19.0, 3.8, -16.5, F1); room('Kitchen', 0.2, -23.3, 3.8, -19.0, F1);
 
   // ---------- restroom, storage ----------
   { const Wt = '#F4F1EA', id = cyl(-3.3, F1, -18.45, 0.21, 0.4, Wt, { seg: 12, top: 1.2 }); box(-3.3, F1 + 0.4, -18.45, 0.4, 0.05, 0.46, Wt); box(-3.3, F1 + 0.4, -18.82, 0.46, 0.5, 0.2, Wt); solid(-3.55, -18.95, -3.05, -18.2, F1, F1 + 1);
     const fr = Facade(-1.9, -19.0, 'w', F1); fr.box(0.8, 0.78, 0.6, 0.16, 0, 0.42, Wt); fr.cyl(1.1, 0.15, 0.2, 0.06, 0.63, Wt, { seg: 8 }); fr.cyl(1.1, 0.94, 0.08, 0.02, 0.14, C.metal, { seg: 6 }); picture(fr, 0.8, 1.3, 0.6, 0.75, C.metal, '#BFE3F2'); fr.box(1.6, 1.25, 0.24, 0.3, 0, 0.14, Wt);
     cyl(-2.2, F1, -18.7, 0.16, 0.32, '#6F7178', { seg: 8 }); box(-2.85, C1 - 0.06, -17.7, 0.5, 0.06, 0.5, '#FFF3B0', { night: '#FFF6C8', emit: 1 }); room('Restroom', -3.8, -19.0, -1.9, -16.5, F1); }
-  { const St = ['#B58A55', '#C9A55C', '#F4F1EA', '#D62B2B', '#9AA2A9']; shelfUnit(Facade(-3.8, -19.2, 'e', F1), 0.1, 2.7, 2.2, 4, '#8E959B', St); shelfUnit(Facade(-3.4, -19.1, 'n', F1), 0.3, 2.4, 2.2, 4, '#8E959B', St);
-    for (const [x, z, s] of [[-0.6, -21.6, 0.6], [-1.3, -21.65, 0.5], [-0.65, -21.6, 0.45]]) box(x, F1 + (s === 0.45 ? 0.6 : 0), z, s, s, s, '#B58A55'); solid(-1.6, -21.95, -0.25, -21.3, F1, F1 + 1.1);
-    box(-1.75, C1 - 0.06, -20.6, 0.4, 0.06, 0.4, '#FFF3B0', { night: '#FFF6C8', emit: 1 }); room('Storage', -3.8, -22.1, 0.1, -19.1, F1); }
+  { const St = ['#B58A55', '#C9A55C', '#F4F1EA', '#D62B2B', '#9AA2A9']; shelfUnit(Facade(-3.8, -19.2, 'e', F1), 0.1, 2.7, 2.2, 4, '#8E959B', St); shelfUnit(Facade(0.1, -19.1, 'n', F1), 0.5, 2.6, 2.2, 4, '#8E959B', St);
+    for (const [x, z, s] of [[-2.3, -21.7, 0.6], [-2.95, -21.75, 0.5], [-2.35, -21.7, 0.45]]) box(x, F1 + (s === 0.45 ? 0.6 : 0), z, s, s, s, '#B58A55'); solid(-3.25, -22.05, -1.95, -21.4, F1, F1 + 1.1);
+    box(-2.6, C1 - 0.06, -20.0, 0.4, 0.06, 0.4, '#FFF3B0', { night: '#FFF6C8', emit: 1 }); room('Storage', -3.8, -20.7, 0.1, -19.1, F1); room('Storage', -3.8, -22.1, -1.65, -20.7, F1); }
+  // employee restroom, off the kitchen: beige walls, pedestal sink and mirror, towel dispenser, first-aid box (as in "Manic Pixie Crap Show")
+  { const Wt = '#F4F1EA', fs = Facade(-1.55, -22.1, 's', F1), fa = Facade(0.1, -20.75, 'n', F1), id = cyl(-1.1, F1, -21.42, 0.2, 0.4, Wt, { seg: 12, top: 1.2 }); box(-1.1, F1 + 0.4, -21.42, 0.44, 0.05, 0.38, Wt); box(-1.44, F1 + 0.4, -21.42, 0.18, 0.5, 0.44, Wt); solid(-1.55, -21.68, -0.86, -21.16, F1, F1 + 1);
+    fs.box(0.72, 0.76, 0.6, 0.16, 0, 0.42, Wt); fs.cyl(1.02, 0, 0.2, 0.07, 0.76, Wt, { seg: 8 }); for (const u of [0.88, 1.16]) fs.box(u - 0.03, 0.92, 0.06, 0.07, 0.04, 0.1, C.metal); picture(fs, 0.7, 1.25, 0.64, 0.8, '#8E959B', '#BFE3F2'); fs.box(1.42, 1.3, 0.2, 0.32, 0, 0.12, Wt); solid(-0.85, -22.1, -0.2, -21.66, F1, F1 + 1);
+    const fb = fa.box(0.55, 1.4, 0.36, 0.36, 0, 0.1, Wt); fa.box(0.68, 1.47, 0.1, 0.22, 0.1, 0.105, '#D62B2B'); fa.box(0.62, 1.53, 0.22, 0.1, 0.1, 0.105, '#D62B2B'); box(-0.75, C1 - 0.06, -21.4, 0.36, 0.06, 0.36, '#FFF3B0', { night: '#FFF6C8', emit: 1 });
+    const fd = Facade(0.2, -20.8, 'e', F1); fd.sign(0.1, 2.36, 0.6, 0.15, 0.012, mkTex(0.6, 0.15, (x, cw, ch) => { plate(x, cw, ch, '#F4F1EA', '#2B2B30', ch * 0.07); txt(x, 'EMPLOYEES ONLY', cw / 2, ch * 0.56, { size: ch * 0.56, fill: '#2B2B30', fam: F.ui, weight: 700, maxW: cw * 0.9 }); }));
+    const sp = picture(Facade(0.2, -21.72, 'e', F1), 0.03, 1.2, 0.36, 0.52, Wt, '#FCE9A8'); Facade(0.2, -21.72, 'e', F1).box(0.11, 1.52, 0.2, 0.06, 0.05, 0.056, '#D62B2B'); Facade(0.2, -21.72, 'e', F1).box(0.11, 1.36, 0.2, 0.04, 0.05, 0.056, '#2B2B30');
+    room('Employee restroom', -1.55, -22.1, 0.1, -20.75, F1); }
 
   // ---------- basement: stairs down from the kitchen, walk-in freezer ----------
   ramp(-3.3, -23.3, 0.1, -22.2, 'x', FB, F1); floorAt(-3.8, -23.3, -3.3, -22.2, FB); floorAt(-3.8, -22.2, 3.8, -16.6, FB); box(0, FB - 0.1, -19.95, 7.6, 0.1, 6.7, '#7A7C82');
