@@ -3,7 +3,7 @@
 An unofficial, fan-made Three.js map of the block around Bob's Burgers: the restaurant,
 It's Your Funeral Home & Crematorium, the Store Next Door, Jimmy Pesto's Pizzeria and the
 rest of Ocean Avenue down to Wonder Wharf. Layout and colours follow stills from the show;
-filler buildings are invented.
+the order of businesses along the street follows a fan-made town map, and the room sizes inside the restaurant follow a fan floor plan. Remaining filler buildings are invented.
 
 - Views: walk, orbit, top-down, isometric, title card, fly-through tour
 - Inside Bob's: the restaurant (dining room, grill and kitchen, restroom, storage), the basement with the walk-in, the stairs, and the apartment laid out after the floor plan drawn in the show. Walk in through the doors, or pick a floor to see it as a cutaway.

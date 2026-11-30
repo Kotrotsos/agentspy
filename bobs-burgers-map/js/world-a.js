@@ -80,7 +80,7 @@ function rowHouse(f, W, o) {
 }
 
 /* ---------------- BOB'S BURGERS: exterior dressing. The hollow shell and the rooms are in world-f.js / world-g.js ---------------- */
-const BOB = { F1: CURB, C1: 4.2, F2: 5.9, C2: 9.25, FB: -2.75, SX: 2.25, S0: -9.3, S1: -16.4, wid: 0 }; // floor and ceiling heights, stair wall, stair run
+const BOB = { F1: CURB, C1: 4.2, F2: 5.9, C2: 9.25, FB: -2.75, SX: 2.25, SN: 2.55, S0: -9.3, S1: -16.4, BZ: -14.0, wid: 0 }; // floor and ceiling heights, stairwell walls (wide at the door, narrow above), stair run, basement front edge
 const stairY = z => BOB.F1 + (BOB.S0 - z) * (BOB.F2 - BOB.F1) / (BOB.S0 - BOB.S1);
 function frameRect(f, u, v, w, h, hu, hv, hw, hh, d0, d1, color, o) { // slab with a rectangular hole
   f.box(u, v, w, hv - v, d0, d1, color, o); f.box(u, hv + hh, w, v + h - hv - hh, d0, d1, color, o); f.box(u, hv, hu - u, hh, d0, d1, color, o); f.box(hu + hw, hv, u + w - hu - hw, hh, d0, d1, color, o);

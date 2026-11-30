@@ -101,15 +101,15 @@ function buildStore() {
 
 function buildNorthRow() {
   const S = (x, o) => Facade(x, -FZ, 's'), side = (f, W, dir, x, z, n, fl, gh, fh, trim) => winGrid(Facade(x, z, dir), 1, BD - 1, gh + 1, fl, fh, n, { fr: trim, lit: 0.45 });
-  rowHouse(S(-28), 8.7, { wall: '#A8423F', trim: '#EAD9AE', bay: 1, bayOff: -1.6, stoop: true, doorU: 5.6, bayRoof: '#5A2A2C', door: '#3E2A22' });
-  rowHouse(S(-37), 9, { wall: '#D9B36A', trim: '#F6EDCB', floors: 2, shop: { name: 'OCEAN MARKET', bg: '#2E7D4F', fg: '#FDF6D8', frame: '#2E7D4F' } });
-  rowHouse(S(-45), 8, { wall: '#6FB7A8', trim: '#F4F1EA', bay: 1, floors: 2, shop: { name: "For Pete's Cake", bg: '#F6C6D4', fg: '#9B2C55', fam: F.script, frame: '#F4F1EA' } });
-  const cb = rowHouse(S(-56), 11, { wall: '#7F95A8', trim: '#E4E7EA', floors: 3, bay: 2, cornice: '#5E7386', shop: { name: 'OOH LA LIQUOR', bg: '#3B2A4A', fg: '#F7D774', frame: '#5E7386' } });
+  rowHouse(S(-28), 8.7, { wall: '#A8423F', trim: '#EAD9AE', bay: 1, bayRoof: '#5A2A2C', shop: { name: "For Pete's Cake", bg: '#F6C6D4', fg: '#9B2C55', fam: F.script, frame: '#EAD9AE' } });
+  rowHouse(S(-37), 9, { wall: '#D9B36A', trim: '#F6EDCB', floors: 2, shop: { name: 'YOU WERE FRAMED', bg: '#3B2A4A', fg: '#F7D774', frame: '#8A6A3A' } });
+  rowHouse(S(-45), 8, { wall: '#6FB7A8', trim: '#F4F1EA', bay: 1, floors: 2, shop: { name: 'FLOORING SHOWCASE', bg: '#F4E3B2', fg: '#7A4B2A', frame: '#F4F1EA' } });
+  const cb = rowHouse(S(-56), 11, { wall: '#7F95A8', trim: '#E4E7EA', floors: 3, bay: 2, cornice: '#5E7386', shop: { name: 'OCEAN MARKET', bg: '#2E7D4F', fg: '#FDF6D8', frame: '#5E7386' } });
   winGrid(Facade(-56, -FZ - BD, 'w'), 1, BD - 1, 4.9, 3, 3.2, 4, { fr: '#E4E7EA', lit: 0.45 });
-  rowHouse(S(15.8), 10.2, { wall: C.brick, trim: C.stone, cornice: '#B8B4B5', floors: 2, gh: 4.4, stoop: true, doorU: 1.2, door: '#3B2B28', cols: 3, base: C.brickD });
+  rowHouse(S(15.8), 10.2, { wall: C.brick, trim: C.stone, cornice: '#B8B4B5', floors: 2, gh: 4.4, cols: 3, base: C.brickD, shop: { name: 'OOH LA LIQUOR', bg: '#3B2A4A', fg: '#F7D774', frame: C.stone, door: '#3B2B28' } });
   rowHouse(S(26), 10, { wall: '#C7A0C9', trim: '#F4F1EA', floors: 2, bay: 2, cornice: '#8D6A9A', shop: { name: 'YOUR BASSET DESIRES', bg: '#F4E3B2', fg: '#6B3F7A', frame: '#8D6A9A' } });
   winGrid(Facade(36, -FZ, 'e'), 1, BD - 1, 4.9, 2, 3.2, 4, { fr: '#F4F1EA', lit: 0.45 });
   fence(-5, -4, -FZ - 0.25, 2.1, '#2A2A30', true); fence(-5, -4, -FZ - BD + 0.3, 2.3, '#55504C', true);
   fence(4, 4.8, -FZ - 0.3, 2.2, C.woodD); fence(4, 4.8, -FZ - BD + 0.4, 2.0, '#8A5A34');
-  label('Ocean Market', -32.5, 13, -FZ, false, -12); label("For Pete's Cake", -41, 13, -FZ, false, -17); label('Ooh La Liquor', -50.5, 16, -FZ, false, -22); label('Your Basset Desires', 31, 13, -FZ, false, -11);
+  label('Ocean Market', -50.5, 16, -FZ, false, -22); label('Flooring Showcase', -41, 13, -FZ, false, -17); label('You Were Framed', -32.5, 13, -FZ, false, -12); label("For Pete's Cake", -23.6, 13, -FZ, false, -27); label('Ooh La Liquor', 20.9, 13, -FZ, false, -22); label('Your Basset Desires', 31, 13, -FZ, false, -11);
 }

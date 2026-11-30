@@ -64,7 +64,9 @@
     if (m === 'walk') {
       const w = V.walk, indoors = !!roomAt(w.x, w.z, w.y), sp = indoors ? (a.run ? 5 : 2.7) : (a.run ? 11 : 4.6); w.yaw += a.turn * 1.9 * dt;
       const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), dx = (fx * a.f - fz * a.s) * sp * dt, dz = (fz * a.f + fx * a.s) * sp * dt, inside = hit(w.x, w.z, w.y);
-      if (inside || !hit(w.x + dx, w.z, w.y)) w.x += dx; if (inside || !hit(w.x, w.z + dz, w.y)) w.z += dz;
+      const nudge = Math.max(Math.abs(dx), Math.abs(dz)) * 0.7;
+      if (inside || !hit(w.x + dx, w.z, w.y)) w.x += dx; else if (Math.abs(dx) > Math.abs(dz)) for (const s of [1, -1]) if (!hit(w.x + dx, w.z + s * 0.25, w.y) && !hit(w.x, w.z + s * nudge, w.y)) { w.z += s * nudge; break; }
+      if (inside || !hit(w.x, w.z + dz, w.y)) w.z += dz; else if (Math.abs(dz) >= Math.abs(dx)) for (const s of [1, -1]) if (!hit(w.x + s * 0.25, w.z + dz, w.y) && !hit(w.x + s * nudge, w.z, w.y)) { w.x += s * nudge; break; }
       w.x = clamp(w.x, -163.5, 138); w.z = clamp(w.z, -150, 150); w.y += (groundAt(w.x, w.z, w.y) - w.y) * Math.min(1, dt * 14);
     } else if (m === 'orbit' || m === 'iso') { const o = m === 'orbit' ? V.orb : V.iso, sp = o.d * 0.6 * dt; o.az += a.turn * 1.2 * dt; o.t.x += (-Math.sin(o.az) * a.f + Math.cos(o.az) * a.s) * sp; o.t.z += (-Math.cos(o.az) * a.f - Math.sin(o.az) * a.s) * sp; }
     else if (m === 'map') { V.map.x += a.s * V.map.h * 0.6 * dt; V.map.z -= a.f * V.map.h * 0.6 * dt; }
@@ -124,7 +126,7 @@
     tour: 'A looping fly-through from the wharf to the restaurant. Drag the scene to take over.'
   };
   const LEVEL = { off: 0.15, rest: BOB.F1, apt: BOB.F2, base: BOB.FB }, CUT = { off: 1e6, rest: 4.15, apt: 9.2, base: -0.3 };
-  const SPOT = { off: [0.6, 4.2, 0], rest: [-2.95, -9.4, 0], apt: [3.0, -17.0, Math.PI / 2], base: [-3.4, -21.4, -Math.PI / 2] };
+  const SPOT = { off: [0.6, 4.2, 0], rest: [-2.95, -9.4, 0], apt: [3.2, -17.05, Math.PI / 2], base: [-2.0, -21.0, -Math.PI / 2] };
   const toSpot = c => Object.assign(V.walk, { x: SPOT[c][0], z: SPOT[c][1], yaw: SPOT[c][2], y: LEVEL[c], pitch: c === 'off' ? 0.2 : 0.04 });
   function setCut(c) { // step inside: walking puts you on that floor, the other views lift the roof off
     V.cut = c; document.querySelectorAll('#cuts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cut === c)); toSpot(c);

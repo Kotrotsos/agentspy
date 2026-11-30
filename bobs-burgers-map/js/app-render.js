@@ -15,11 +15,12 @@ vec3 shade(vec3 day, vec3 night, float emit, vec3 n, vec3 wp) {
   if (uStyle == 3) return mix(day, night, uNight);
   float ndl = dot(n, uSun), sh = uShadowOn > 0.5 ? shadowAt(wp, n) : 1.0;
   if (uStyle == 0) { // cel: three flat tones, hard shadow edge
-    float tone = 0.85 + 0.09 * step(0.05, ndl) + 0.06 * step(0.6, ndl);
-    tone = mix(0.85, tone, smoothstep(0.3, 0.7, sh));
-    tone = mix(tone, max(tone, 0.90 + 0.04 * abs(n.x) + 0.08 * step(0.5, n.y)), step(0.5, emit));
-    vec3 nt = mix(night * (0.86 + 0.14 * step(0.05, ndl)), night, clamp(emit, 0.0, 1.0));
-    return mix(day * tone, nt, uNight);
+    float lit = smoothstep(0.2, 0.8, sh) * step(0.02, ndl), it = step(0.5, emit);
+    float tone = mix(0.69, 0.85 + 0.15 * smoothstep(0.2, 0.75, ndl), lit);
+    vec3 tint = mix(vec3(0.91, 0.95, 1.06), vec3(1.04, 1.0, 0.94), lit);
+    tone = mix(tone, max(tone, 0.80 + 0.07 * abs(n.x) + 0.14 * step(0.5, n.y)), it); tint = mix(tint, vec3(1.0), it * 0.75);
+    vec3 nt = mix(night * (0.80 + 0.20 * step(0.05, ndl)), night, clamp(emit, 0.0, 1.0));
+    return mix(day * tone * tint, nt, uNight);
   }
   vec3 base = uStyle == 2 ? uClay : day; float up = n.y * 0.5 + 0.5, d = max(ndl, 0.0) * sh;
   vec3 dayc = base * (mix(vec3(0.40, 0.38, 0.42), vec3(0.60, 0.70, 0.84), up) * 0.78 + vec3(1.0, 0.93, 0.80) * d * 0.92);
@@ -82,13 +83,13 @@ const R = (() => {
   const shadowCam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 900);
   const PU = {
     tColor: { value: colorRT.texture }, tG: { value: gRT.texture }, tDepth: { value: gRT.depthTexture }, uRes: { value: new T.Vector2() }, uLine: { value: 1.5 }, uEdge: { value: 1 }, uMode: { value: 0 },
-    uNear: { value: 0.1 }, uFar: { value: 1500 }, uOrtho: { value: 0 }, uInk: { value: new T.Color(C.ink) }, uPaper: { value: new T.Color('#F3EDDF') }, uHazeCol: { value: new T.Color() }, uHaze: { value: 0.5 }, uFade: { value: 1 }
+    uNear: { value: 0.1 }, uFar: { value: 1500 }, uOrtho: { value: 0 }, uAO: { value: 0 }, uAOr: { value: 100 }, uInk: { value: new T.Color(C.ink) }, uPaper: { value: new T.Color('#F3EDDF') }, uHazeCol: { value: new T.Color() }, uHaze: { value: 0.5 }, uFade: { value: 1 }
   };
   const postScene = new T.Scene(), postCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
     uniforms: PU, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `uniform sampler2D tColor, tG, tDepth; uniform vec2 uRes; uniform float uLine, uEdge, uNear, uFar, uOrtho, uHaze, uFade; uniform int uMode; uniform vec3 uInk, uPaper, uHazeCol; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tColor, tG, tDepth; uniform vec2 uRes; uniform float uLine, uEdge, uNear, uFar, uOrtho, uHaze, uFade, uAO, uAOr; uniform int uMode; uniform vec3 uInk, uPaper, uHazeCol; varying vec2 vUv;
       float lin(vec2 uv){ float d = texture2D(tDepth, uv).r; return uOrtho > 0.5 ? uNear + d * (uFar - uNear) : 2.0 * uNear * uFar / (uFar + uNear - (d * 2.0 - 1.0) * (uFar - uNear)); }
       void main(){
         vec4 g0 = texture2D(tG, vUv); float d0 = lin(vUv); vec3 col = texture2D(tColor, vUv).rgb; float sky = step(g0.a, 0.001);
@@ -102,6 +103,9 @@ const R = (() => {
           e = max(e, max(idE, max(nE, dE)));
         }
         e *= uEdge * mix(1.0, 0.25, smoothstep(30.0, 220.0, dmin) * uFade);
+        if (uMode == 0 && uAO > 0.0 && sky < 0.5) { float ao = 0.0, r = clamp(uOrtho > 0.5 ? uAOr : uAOr / d0, 1.5, 14.0), rng = 0.06 * d0 + 0.5;
+          for (int i = 0; i < 4; i++) { float a = float(i) * 0.7853982 + 0.39; vec2 o = vec2(cos(a), sin(a)) * r / uRes; float d1 = lin(vUv + o), d2 = lin(vUv - o); ao += step(abs(d0 - d1), rng) * step(abs(d0 - d2), rng) * clamp(min(d0 - d1, d0 - d2) / (0.006 * d0 + 0.02), 0.0, 1.0); } // only true inner corners, so no halo beside objects
+          col *= 1.0 - uAO * 0.25 * ao; }
         if (uMode == 1) col = mix(uPaper, vec3(0.86, 0.84, 0.80), (1.0 - sky) * 0.0);
         else if (uMode == 2) { vec2 gp = vUv * uRes / (uRes.y / 40.0); float gr = max(step(0.97, fract(gp.x)), step(0.97, fract(gp.y))); col = uPaper + gr * 0.05; }
         else if (uMode == 3) col = mix(g0.rgb, vec3(0.5, 0.5, 1.0) * 0.35, sky);
@@ -112,10 +116,10 @@ const R = (() => {
   })));
 
   const STYLES = { // style -> shader switches
-    cartoon: { s: 0, mode: 0, edge: 1, haze: 0.5, shadow: 1 }, real: { s: 1, mode: 0, edge: 0, haze: 0.85, shadow: 1 }, clay: { s: 2, mode: 0, edge: 0.55, haze: 0.5, shadow: 1 },
+    cartoon: { s: 0, mode: 0, edge: 0.82, haze: 0.5, shadow: 1, ao: 0.5 }, real: { s: 1, mode: 0, edge: 0, haze: 0.85, shadow: 1, ao: 0.6 }, clay: { s: 2, mode: 0, edge: 0.5, haze: 0.5, shadow: 1, ao: 0.8 },
     lines: { s: 3, mode: 1, edge: 1, haze: 0, shadow: 0 }, blueprint: { s: 3, mode: 2, edge: 1, haze: 0, shadow: 0 }, wire: { s: 3, mode: 0, edge: 0, haze: 0, shadow: 0, wire: true }, normals: { s: 3, mode: 3, edge: 0.6, haze: 0, shadow: 0 }
   };
-  const st = { style: 'cartoon', night: false, nightT: 0, line: 1.5, pr: 1, ss: 1, w: 1, h: 1, clipY: 1e6 };
+  const st = { style: 'cartoon', night: false, nightT: 0, line: 0.8, pr: 1, ss: 1, w: 1, h: 1, clipY: 1e6 };
   const sunDay = new T.Vector3(-0.42, 0.74, 0.52).normalize(), sunNight = new T.Vector3(0.5, 0.62, 0.6).normalize();
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; st.pr = Math.min(devicePixelRatio || 1, 2); st.w = w; st.h = h;
@@ -137,6 +141,7 @@ const R = (() => {
     PU.uHazeCol.value.copy(skyU.uHor.value); PU.uHaze.value = cam.isOrthographicCamera ? 0 : S.haze * (1 - 0.35 * n); PU.uMode.value = S.mode; PU.uEdge.value = S.edge;
     PU.uInk.value.set(S.mode === 2 ? '#EAF3FF' : S.mode === 3 ? '#101018' : C.ink); if (S.s === 0) PU.uInk.value.lerp(_c.set('#05060C'), n);
     PU.uPaper.value.set(S.mode === 2 ? '#1D4E89' : '#F3EDDF'); PU.uLine.value = st.line * st.pr * st.ss * (S.mode === 2 ? 0.7 : 1) * (cam.isOrthographicCamera ? Math.max(0.4, Math.min(1, 90 / (cam.top - cam.bottom))) : 1);
+    PU.uAO.value = S.ao || 0; PU.uAOr.value = 0.4 * PU.uRes.value.y * (cam.isOrthographicCamera ? 1 / (cam.top - cam.bottom) : 1 / (2 * Math.tan(cam.fov * Math.PI / 360)));
     PU.uNear.value = cam.near; PU.uFar.value = cam.far; PU.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; PU.uFade.value = cam.isOrthographicCamera ? 0 : 1;
     sky.position.copy(cam.position); if (cam.isOrthographicCamera) sky.position.set(0, 0, 0);
     // shadow map around the focus point, snapped to texels so it does not swim

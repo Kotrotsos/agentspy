@@ -34,7 +34,10 @@ function buildWharf() {
       if (i % 2 === 0) { for (const s of [-1, 1]) { const px = a.x + nx * s * 1.25, pz = a.z + nz * s * 1.25; beam([px, CURB, pz], [px, a.y - 0.1, pz], 0.24, Wt, { id: sid }); }
         if (prevPost) { for (let h = 2.2; h < Math.min(a.y, prevPost.y) - 0.6; h += 2.6) beam([prevPost.x, h, prevPost.z], [a.x, h, a.z], 0.16, Wt, { id: sid }); if (Math.min(a.y, prevPost.y) > 3) beam([prevPost.x, CURB, prevPost.z], [a.x, Math.min(a.y, prevPost.y) - 0.6, a.z], 0.14, Wt, { id: sid }); }
         prevPost = a; } }
-    solid(-160, -74, -76, -40); label('Roller coaster', -118, 20, -62); }
+    solid(-160, -74, -76, -40); label('Scream-I-Cane', -118, 20, -62); }
+  { const mh = sph(-134, CURB, 44, 15, 9, 13, '#9A7445'); cyl(-134, CURB + 4.3, 44, 1.6, 0.5, '#6B4A2E', { seg: 10 }); solid(-140, 39, -128, 49); label('Mole Hill', -134, 8, 44);
+    const hm = box(-150, CURB, 14, 9, 5, 8, '#4E9A6A'); box(-150, CURB + 5, 14, 9.6, 0.5, 8.6, '#F7D94A'); for (let i = 0; i < 4; i++) box(-145.45, CURB + 0.6, 11 + i * 2, 0.06, 3.4, 1.4, '#BFE3F2'); solid(-154.5, 10, -145.5, 18); label('House of Mirrors', -150, 8, 14);
+    const hh = box(-150, CURB, -14, 9, 5.5, 8, '#5A4A6A'); addGeo(G.prism, M(-150, CURB + 5.5, -14, 9.6, 3, 8.6), '#3A2F48'); box(-145.45, CURB, -14, 0.08, 2.6, 1.6, '#1E1826'); solid(-154.5, -18, -145.5, -10); label('Horror House', -150, 10, -14); }
   // rails at the seaward edges and a few lamp posts
   { const id = newId(), R = (a, b) => { for (const h of [0.6, 1.15]) beam([a[0], CURB + h, a[1]], [b[0], CURB + h, b[1]], 0.08, C.white, { id }); const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3); for (let i = 0; i <= n; i++) box(a[0] + (b[0] - a[0]) * i / n, CURB, a[1] + (b[1] - a[1]) * i / n, 0.12, 1.2, 0.12, C.white, { id }); };
     R([-72, -Z + 0.3], [X1 + 0.3, -Z + 0.3]); R([X1 + 0.3, -Z + 0.3], [X1 + 0.3, Z - 0.3]); R([X1 + 0.3, Z - 0.3], [-72, Z - 0.3]); solid(X1 - 1, -Z, X1 + 0.5, Z); solid(X1, -Z - 1, X0, -Z + 0.5); solid(X1, Z - 0.5, X0, Z + 1); }
