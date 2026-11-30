@@ -1,0 +1,99 @@
+<title>Ocean Avenue 3D Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&family=Pacifico&display=swap">
+<style>
+  /* Layout: full-bleed 3D canvas; controls sit on it as inked cel-style cards, like the show's flat colour and line art. */
+  :root {
+    --bg: #9FD4EE; --panel: #FFFBE6; --chip: #F3ECCB; --ink: #2B2320; --muted: #6A5D55; --line: #2B2320;
+    --accent: #E0251B; --on-accent: #FFFBE6; --pop: #F7E948; --on-pop: #2B2320; --label: #FFFBE6; --label-ink: #2B2320;
+    --display: "Anton", "Arial Narrow", Impact, sans-serif; --ui: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0F1530; --panel: #262021; --chip: #382E2F; --ink: #FBF4D8; --muted: #BDB09C; --line: #0C0908; --accent: #F0463A; --on-accent: #FFFBE6; --label: #262021; --label-ink: #FBF4D8; color-scheme: dark } }
+  :root[data-theme="dark"] { --bg: #0F1530; --panel: #262021; --chip: #382E2F; --ink: #FBF4D8; --muted: #BDB09C; --line: #0C0908; --accent: #F0463A; --on-accent: #FFFBE6; --label: #262021; --label-ink: #FBF4D8; color-scheme: dark }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--ui); font-size: 16px; overflow: hidden; }
+  #app { position: relative; height: 100%; overflow: hidden; touch-action: none; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; cursor: grab; }
+  #gl:active { cursor: grabbing; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 13px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--label-ink); background: var(--label); border: 1.5px solid var(--line); padding: 3px 6px 2px; will-change: transform; }
+  #labels span.major { font-size: 14px; background: var(--pop); color: var(--on-pop); }
+  #labels span.street { background: none; border: 0; color: #FFFBE6; font: 400 15px/1 var(--display); letter-spacing: .12em; text-shadow: 0 0 3px #2B2320, 0 0 3px #2B2320, 0 1px 0 #2B2320; }
+  #hud { position: absolute; inset: 0; pointer-events: none; padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  #hud > * { pointer-events: auto; }
+  .card { background: var(--panel); border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--line); }
+  #top { display: flex; gap: 10px; align-items: stretch; max-width: 100%; }
+  #plate { background: var(--pop); border: 4px solid var(--accent); outline: 2px solid var(--line); padding: 4px 12px 5px; }
+  #plate h1 { margin: 0; font: 400 24px/1.05 var(--display); letter-spacing: .03em; text-transform: uppercase; color: var(--accent); -webkit-text-stroke: 1px #2B2320; paint-order: stroke fill; text-wrap: balance; }
+  #plate p { margin: 2px 0 0; font: 600 12px/1.1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #2B2320; }
+  #menuBtn { display: none; }
+  #panel { width: 244px; max-height: calc(100% - 84px); overflow-y: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+  #panel h2 { margin: 0 0 5px; font: 700 12px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .seg { display: flex; flex-wrap: wrap; gap: 5px; }
+  button, select { font: 600 15px/1 var(--ui); letter-spacing: .03em; color: var(--ink); background: var(--chip); border: 2px solid var(--line); padding: 6px 9px 5px; cursor: pointer; border-radius: 0; }
+  button:hover { background: var(--pop); color: var(--on-pop); }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select { width: 100%; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row label { font: 600 14px/1 var(--ui); color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+  input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+  #tenant { font: 500 14px/1.2 var(--ui); color: var(--muted); margin: 5px 0 0; min-height: 17px; overflow-wrap: anywhere; }
+  #hint { margin: 0; font: 500 14px/1.3 var(--ui); color: var(--muted); }
+  #note { margin: 0; font: 500 12px/1.3 var(--ui); color: var(--muted); }
+  #near { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 5px 12px 4px; font: 400 17px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #mini { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 172px; height: 172px; border: 2px solid var(--line); box-shadow: 4px 4px 0 var(--line); }
+  #mini i { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: -11px 0 0 -7px; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 18px solid var(--accent); filter: drop-shadow(0 0 1px #FFFBE6) drop-shadow(0 0 1px #FFFBE6); transform-origin: 50% 61%; }
+  #mini b { position: absolute; left: 5px; top: 3px; font: 400 13px/1 var(--display); color: #FFFBE6; text-shadow: 0 0 2px #2B2320, 0 0 2px #2B2320; }
+  #stick { position: absolute; left: max(22px, env(safe-area-inset-left, 0px)); bottom: calc(26px + env(safe-area-inset-bottom, 0px)); width: 112px; height: 112px; border-radius: 50%; background: color-mix(in srgb, var(--panel) 55%, transparent); border: 2px solid var(--line); touch-action: none; }
+  #stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: var(--accent); border: 2px solid var(--line); }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); font: 400 22px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); pointer-events: none; }
+  @media (max-width: 760px) {
+    #plate h1 { font-size: 19px; } #plate p { font-size: 11px; }
+    #top { width: 100%; justify-content: space-between; }
+    #menuBtn { display: block; align-self: center; box-shadow: 3px 3px 0 var(--line); }
+    #panel { width: min(100%, 330px); max-height: calc(100% - 70px); } #panel:not(.open) { display: none; }
+    #mini { width: 116px; height: 116px; } #near { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); font-size: 14px; }
+  }
+</style>
+
+<div id="app">
+  <canvas id="gl" tabindex="0" aria-label="3D map of Ocean Avenue around Bob's Burgers"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="hud">
+    <div id="top">
+      <header id="plate"><h1>Ocean Avenue</h1><p>Seymour's Bay, around Bob's Burgers</p></header>
+      <button id="menuBtn" type="button" aria-expanded="false" aria-controls="panel">Controls</button>
+    </div>
+    <section id="panel" class="card" aria-label="Map controls">
+      <div><h2>View</h2><div class="seg" id="views">
+        <button type="button" data-view="walk">Walk</button><button type="button" data-view="orbit">Orbit</button><button type="button" data-view="map">Top-down</button>
+        <button type="button" data-view="iso">Isometric</button><button type="button" data-view="title">Title card</button><button type="button" data-view="tour">Tour</button></div></div>
+      <div><h2>Rendering</h2><div class="seg" id="styles">
+        <button type="button" data-style="cartoon">Cartoon</button><button type="button" data-style="real">Realistic</button><button type="button" data-style="clay">Clay</button>
+        <button type="button" data-style="lines">Line art</button><button type="button" data-style="blueprint">Blueprint</button><button type="button" data-style="wire">Wireframe</button><button type="button" data-style="normals">Normals</button></div></div>
+      <div><h2>Options</h2><div class="seg">
+        <button type="button" id="night" aria-pressed="false">Night</button><button type="button" id="lab" aria-pressed="true">Labels</button></div>
+        <div class="row" style="margin-top:7px"><label for="line">Ink weight</label><input id="line" type="range" min="0.6" max="3.2" step="0.1" value="1.5"></div></div>
+      <div><h2>Go to</h2><select id="place" aria-label="Jump to a place"></select></div>
+      <div><h2>Store next door</h2><button type="button" id="tenantBtn">New tenant</button><p id="tenant"></p></div>
+      <p id="hint"></p>
+      <p id="note">Unofficial fan-made map. Layout follows show stills; some filler buildings are invented.</p>
+    </section>
+    <div id="near" class="card" hidden></div>
+    <div id="stick" hidden><i></i></div>
+    <div id="mini" hidden><i></i><b>N</b></div>
+  </div>
+  <div id="loading">Building the block</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world-a.js"></script>
+<script src="js/world-b.js"></script>
+<script src="js/world-c.js"></script>
+<script src="js/world-d.js"></script>
+<script src="js/world-e.js"></script>
+<script src="js/app-render.js"></script>
+<script src="js/app-ui.js"></script>
+<script>if (!window.OA) document.getElementById('loading').textContent = 'This map needs WebGL, which is not available here';</script>

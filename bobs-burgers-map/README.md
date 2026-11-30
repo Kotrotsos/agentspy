@@ -1,0 +1,12 @@
+# Ocean Avenue 3D Map
+
+An unofficial, fan-made Three.js map of the block around Bob's Burgers: the restaurant,
+It's Your Funeral Home & Crematorium, the Store Next Door, Jimmy Pesto's Pizzeria and the
+rest of Ocean Avenue down to Wonder Wharf. Layout and colours follow stills from the show;
+filler buildings are invented.
+
+- Views: walk, orbit, top-down, isometric, title card, fly-through tour
+- Rendering: cartoon (cel shading with inked outlines), realistic, clay, line art, blueprint, wireframe, normals, plus night
+- `index.html` is authored as a Claude Artifact fragment (no doctype or head). Serve the folder with any static server to run it locally.
+
+Source layout: `js/core.js` is the geometry builder, `js/world-*.js` model the street, `js/app-render.js` is the renderer and ink pass, `js/app-ui.js` holds cameras and controls.

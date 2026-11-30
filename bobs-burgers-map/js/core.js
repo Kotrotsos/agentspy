@@ -1,0 +1,172 @@
+'use strict';
+/* Ocean Avenue: geometry builder. Everything static is merged into one
+   vertex-coloured mesh; each part carries an id so the ink pass can outline it. */
+const T = THREE;
+
+// ---------- palette (sampled from show stills) ----------
+const C = {
+  glass: '#A6DBF2', lit: '#FBE89A', dark: '#1B2542', ink: '#2B2320',
+  road: '#4B4A52', walk: '#B9B7BE', curb: '#9C9AA3', silver: '#B9C0C6', metal: '#8D949C',
+  bobG: '#9BE04A', bobGd: '#7CC436', bobY: '#F4EC4A', bobYd: '#D9CF34', signR: '#E0251B', signY: '#F7E948',
+  doorBr: '#8A4B2A', doorBrD: '#6E3A20',
+  mortB: '#2E77D8', mortBd: '#2262BE', mortL: '#A3A9D6', mortLd: '#7F86BC', mortA: '#1F4E79', gold: '#F2B632', mortDoor: '#C4641E',
+  storeO: '#DFA04E', storeT: '#F08A1D', storeC: '#FBF3A0',
+  brick: '#8E3B3B', brickD: '#742E30', stone: '#A9A6A8',
+  pestoW: '#F3E9A8', pestoA: '#2F8F7E', pestoR: '#C8414B',
+  lilac: '#9C97E0', lilacD: '#817BCB', red: '#C22B38',
+  bank: '#B7C448', bankT: '#3E9C86', bankS: '#2B4C9B',
+  petal: '#F2A58E', mint: '#8FD4A0',
+  hotel: '#DCD28F', hotelT: '#9A5560',
+  wood: '#B08A5E', woodD: '#8C6B45', pole: '#7A5A3C', roof: '#4A4A52', roofD: '#3B3B42',
+  leaf: '#4E9A4A', leafD: '#3C7D3C', trunk: '#8A6A43', sand: '#E9D9A6', sea: '#5FB6C9',
+  wharfY: '#F2C744', wheelO: '#F08A2C', wheelP: '#D0569B', white: '#F4F1EA'
+};
+
+// ---------- seeded random ----------
+let _seed = 20110109; // series premiere date
+function rnd() { _seed |= 0; _seed = _seed + 0x6D2B79F5 | 0; let t = Math.imul(_seed ^ _seed >>> 15, 1 | _seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const rr = (a, b) => a + rnd() * (b - a);
+const pick = a => a[Math.floor(rnd() * a.length)];
+
+// ---------- batches ----------
+const newBatch = () => ({ pos: [], nor: [], col: [], ncol: [], emit: [], id: [] });
+const WORLD = newBatch();
+let cur = WORLD;
+let _idc = 1;
+const newId = () => { _idc++; return ((_idc * 67) % 253 + 2) / 255; };
+const SOLIDS = [], LABELS = [], SIGNS = [], DYN = {};
+
+const _colc = new T.Color(), colCache = {};
+function rgb(c) { if (Array.isArray(c)) return c; let v = colCache[c]; if (!v) { _colc.set(c); v = colCache[c] = [_colc.r, _colc.g, _colc.b]; } return v; }
+const nightOf = c => [c[0] * 0.24 + 0.012, c[1] * 0.28 + 0.018, c[2] * 0.44 + 0.045];
+
+const _v = new T.Vector3(), _n = new T.Vector3(), _nm = new T.Matrix3();
+function addGeo(geo, mat, color, o) {
+  o = o || {};
+  const p = geo.attributes.position, n = geo.attributes.normal, b = cur;
+  _nm.getNormalMatrix(mat);
+  const id = o.id !== undefined ? o.id : newId();
+  const c = rgb(color), nc = o.night ? rgb(o.night) : nightOf(c), e = o.emit || 0;
+  for (let i = 0; i < p.count; i++) {
+    _v.fromBufferAttribute(p, i).applyMatrix4(mat); b.pos.push(_v.x, _v.y, _v.z);
+    _n.fromBufferAttribute(n, i).applyMatrix3(_nm).normalize(); b.nor.push(_n.x, _n.y, _n.z);
+    b.col.push(c[0], c[1], c[2]); b.ncol.push(nc[0], nc[1], nc[2]); b.emit.push(e); b.id.push(id);
+  }
+  return id;
+}
+
+// ---------- unit geometries ----------
+const gc = {};
+const geoOf = (k, make) => gc[k] || (gc[k] = (g => g.index ? g.toNonIndexed() : g)(make()));
+const G = {
+  box: geoOf('box', () => new T.BoxGeometry(1, 1, 1)),
+  cyl: (seg, top, t0, tl) => geoOf(`c${seg}_${top}_${t0}_${tl}`, () => new T.CylinderGeometry(0.5 * (top === undefined ? 1 : top), 0.5, 1, seg || 12, 1, false, t0 || 0, tl === undefined ? Math.PI * 2 : tl)),
+  sph: geoOf('sph', () => new T.SphereGeometry(0.5, 10, 7)),
+  quad: geoOf('quad', () => new T.PlaneGeometry(1, 1)),
+  prism: geoOf('prism', () => {
+    const g = new T.BufferGeometry();
+    const A = [-.5, 0, .5], B = [.5, 0, .5], Cc = [0, 1, .5], D = [-.5, 0, -.5], E = [.5, 0, -.5], F = [0, 1, -.5];
+    const tris = [A, B, Cc, E, D, F, A, Cc, F, A, F, D, B, E, F, B, F, Cc, A, D, E, A, E, B];
+    g.setAttribute('position', new T.Float32BufferAttribute(tris.flat(), 3)); g.computeVertexNormals(); return g;
+  })
+};
+
+const _m = new T.Matrix4(), _m2 = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3();
+function M(x, y, z, sx, sy, sz, rx, ry, rz) { _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e); return _m.compose(_p.set(x, y, z), _q, _s.set(sx, sy, sz)); }
+
+// ---------- world-space primitives (y is the base, not the centre) ----------
+const box = (x, y, z, w, h, d, color, o) => addGeo(G.box, M(x, y + h / 2, z, w, h, d, 0, o && o.ry, o && o.rz), color, o);
+const cyl = (x, y, z, r, h, color, o) => { o = o || {}; return addGeo(G.cyl(o.seg || 12, o.top), M(x, y + h / 2, z, r * 2, h, r * 2, o.rx, o.ry, o.rz), color, o); };
+const sph = (x, y, z, sx, sy, sz, color, o) => addGeo(G.sph, M(x, y, z, sx, sy, sz, 0, o && o.ry), color, o);
+const _a = new T.Vector3(), _b = new T.Vector3(), _up = new T.Vector3(0, 1, 0), _lm = new T.Matrix4();
+function beam(a, b, t, color, o) { // box strut between two points
+  _a.set(a[0], a[1], a[2]); _b.set(b[0], b[1], b[2]);
+  const L = _a.distanceTo(_b); _up.set(0, 1, 0); if (Math.abs(_b.y - _a.y) > 0.999 * L) _up.set(1, 0, 0);
+  _lm.lookAt(_a, _b, _up); _q.setFromRotationMatrix(_lm);
+  _p.addVectors(_a, _b).multiplyScalar(0.5);
+  return addGeo(G.box, _m.compose(_p, _q, _s.set(t, (o && o.t2) || t, L)), color, o);
+}
+DYN.wires = newBatch();
+function wire(a, b, sag, color, o) { // sagging cable
+  const id = newId(), N = 7, keep = cur; let prev = a; cur = DYN.wires;
+  for (let i = 1; i <= N; i++) { const k = i / N, p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - sag * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; beam(prev, p, 0.05, color || '#3A3230', Object.assign({ id }, o)); prev = p; }
+  cur = keep;
+}
+const solid = (x0, z0, x1, z1) => SOLIDS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
+const label = (name, x, y, z, major, mz) => LABELS.push({ name, x, y, z, major: !!major, mz });
+
+// ---------- signs: canvas textures on their own quads ----------
+const signDefs = [];
+function mkTex(w, h, draw) {
+  const k = Math.min(160, 1024 / Math.max(w, h)), cv = document.createElement('canvas');
+  cv.width = Math.max(32, Math.round(w * k)); cv.height = Math.max(32, Math.round(h * k));
+  const tex = new T.CanvasTexture(cv); tex.anisotropy = 4;
+  const def = { cv, draw, tex, redraw() { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); def.draw(x, cv.width, cv.height); tex.needsUpdate = true; } };
+  def.redraw(); signDefs.push(def); return def;
+}
+function fitFont(x, s, weight, fam, size, maxW) { x.font = `${weight} ${size}px ${fam}`; const w = x.measureText(s).width; if (w > maxW) { size *= maxW / w; x.font = `${weight} ${size}px ${fam}`; } return size; }
+function txt(x, s, cx, cy, o) { // centred text with optional ink outline
+  const size = fitFont(x, s, o.weight || 400, o.fam || F.caps, o.size, o.maxW || 1e9);
+  x.textAlign = o.align || 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  if (o.stroke) { x.strokeStyle = o.stroke; x.lineWidth = o.lw || size * 0.09; x.strokeText(s, cx, cy); }
+  x.fillStyle = o.fill; x.fillText(s, cx, cy); return size;
+}
+const F = { caps: '"Anton", "Arial Narrow", Impact, sans-serif', ui: '"Barlow Condensed", "Arial Narrow", sans-serif', script: '"Pacifico", "Brush Script MT", cursive', serif: 'Georgia, "Times New Roman", serif' };
+function plate(x, W, H, bg, border, bw) { x.fillStyle = border || bg; x.fillRect(0, 0, W, H); const b = bw === undefined ? Math.round(H * 0.08) : bw; x.fillStyle = bg; x.fillRect(b, b, W - 2 * b, H - 2 * b); }
+
+// ---------- facade frame: u to the viewer's right, v up, d out of the wall ----------
+function Facade(ox, oz, dir, oy) {
+  const U = { s: [1, 0, 0], n: [-1, 0, 0], w: [0, 0, 1], e: [0, 0, -1] }[dir], D = { s: [0, 0, 1], n: [0, 0, -1], w: [-1, 0, 0], e: [1, 0, 0] }[dir];
+  const m = new T.Matrix4().set(U[0], 0, D[0], ox, 0, 1, 0, oy || 0, U[2], 0, D[2], oz, 0, 0, 0, 1);
+  const f = { m, dir };
+  const put = (geo, mm, color, o) => addGeo(geo, _m2.multiplyMatrices(m, mm), color, o);
+  f.pt = (u, v, d) => { const p = new T.Vector3(u, v, d).applyMatrix4(m); return [p.x, p.y, p.z]; };
+  f.box = (u, v, w, h, d0, d1, color, o) => put(G.box, M(u + w / 2, v + h / 2, (d0 + d1) / 2, w, h, Math.abs(d1 - d0)), color, o);
+  f.geo = (geo, u, v, d, sx, sy, sz, color, o) => put(geo, M(u, v, d, sx, sy, sz, o && o.rx, o && o.ry, o && o.rz), color, o);
+  f.cyl = (u, v, d, r, h, color, o) => put(G.cyl((o && o.seg) || 12, o && o.top), M(u, v + h / 2, d, r * 2, h, r * 2), color, o);
+  f.sph = (u, v, d, sx, sy, sz, color, o) => put(G.sph, M(u, v, d, sx, sy, sz), color, o);
+  // disc / half-disc facing the street (arches, scallops, lamps)
+  f.disc = (u, v, d, r, t, color, o) => put(G.cyl(16, 1, o && o.half ? (o.half === 'bot' ? -Math.PI / 2 : Math.PI / 2) : 0, o && o.half ? Math.PI : Math.PI * 2), M(u, v, d + t / 2, r * 2, t, r * 2 * ((o && o.sy) || 1), Math.PI / 2), color, o);
+  f.quad = (u, v, w, h, d, color, o) => put(G.quad, M(u + w / 2, v + h / 2, d, w, h, 1), color, o);
+  f.prism = (u, v, w, h, d0, d1, color, o) => put(G.prism, M(u + w / 2, v, (d0 + d1) / 2, w, h, Math.abs(d1 - d0)), color, o);
+  f.slabVD = (u, w, v0, d0, v1, d1, t, color, o) => put(G.box, M(u + w / 2, (v0 + v1) / 2, (d0 + d1) / 2, w, t, Math.hypot(v1 - v0, d1 - d0), Math.atan2(v0 - v1, d1 - d0)), color, o);
+  f.slabUV = (u0, v0, u1, v1, t, d0, d1, color, o) => put(G.box, M((u0 + u1) / 2, (v0 + v1) / 2, (d0 + d1) / 2, Math.hypot(u1 - u0, v1 - v0), t, Math.abs(d1 - d0), 0, 0, Math.atan2(v1 - v0, u1 - u0)), color, o);
+  // curved bow front: chord w, sagitta s, centred on u
+  f.bow = (u, v, w, h, s, color, o) => { const r = (w * w / 4 + s * s) / (2 * s), a = Math.asin(w / 2 / r); put(G.cyl(18, 1, -a, 2 * a), M(u, v + h / 2, s - r, r * 2 * ((o && o.k) || 1), h, r * 2 * ((o && o.k) || 1)), color, o); return { r, a, c: s - r }; };
+  f.body = (W, H, Dp, color, o) => { const a = f.pt(0, 0, 0), b = f.pt(W, 0, -Dp); solid(a[0], a[2], b[0], b[2]); return f.box(0, 0, W, H, -Dp, 0, color, o); };
+  f.win = (u, v, w, h, o) => {
+    o = o || {}; const d = o.d || 0, ft = o.ft === undefined ? 0.1 : o.ft, out = o.out === undefined ? 0.1 : o.out, fr = o.fr || C.white;
+    const lit = o.lit === undefined ? rnd() < 0.5 : (typeof o.lit === 'number' ? rnd() < o.lit : o.lit);
+    const nc = lit ? (o.litCol || C.lit) : C.dark, gid = f.box(u, v, w, h, d, d + 0.04, o.gl || C.glass, { night: nc, emit: lit ? 1 : 0 }), fid = newId(), fo = { id: fid };
+    if (ft > 0) { f.box(u - ft, v - ft, ft, h + 2 * ft, d, d + out, fr, fo); f.box(u + w, v - ft, ft, h + 2 * ft, d, d + out, fr, fo); f.box(u, v + h, w, ft, d, d + out, fr, fo); f.box(u, v - ft, w, ft, d, d + out, fr, fo); }
+    const mt = o.mt || 0.06;
+    for (let i = 1; i <= (o.mx || 0); i++) f.box(u + w * i / ((o.mx || 0) + 1) - mt / 2, v, mt, h, d, d + out * 0.8, fr, fo);
+    for (let i = 1; i <= (o.my || 0); i++) f.box(u, v + h * i / ((o.my || 0) + 1) - mt / 2, w, mt, d, d + out * 0.8, fr, fo);
+    if (o.sill) f.box(u - ft - 0.08, v - ft - 0.1, w + 2 * ft + 0.16, 0.1, d, d + out + 0.12, o.sillCol || fr, fo);
+    if (o.glint) for (const k of [0.32, 0.62]) f.geo(G.quad, u + w * k, v + h * (0.75 - k * 0.3), d + 0.046, Math.min(w, h) * 0.34, 0.04, 1, '#EAF7FD', { rz: 0.85, id: gid, night: nc, emit: lit ? 1 : 0 });
+    return gid;
+  };
+  f.door = (u, w, h, color, o) => { // panelled door with frame
+    o = o || {}; const fr = o.fr || C.white, id = f.box(u, 0, w, h, 0, 0.06, color), fid = newId();
+    f.box(u - 0.1, 0, 0.1, h + 0.1, 0, 0.12, fr, { id: fid }); f.box(u + w, 0, 0.1, h + 0.1, 0, 0.12, fr, { id: fid }); f.box(u, h, w, 0.1, 0, 0.12, fr, { id: fid });
+    const cols = o.cols || 2, rows = o.rows || 3, pw = (w - 0.12 * (cols + 1)) / cols, ph = (h - 0.25 - 0.12 * rows) / rows;
+    if (o.glass) f.win(u + 0.14, h * 0.42, w - 0.28, h * 0.5, { ft: 0, d: 0.06, lit: o.lit, glint: w > 0.7 });
+    else for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) f.box(u + 0.12 + i * (pw + 0.12), 0.2 + j * (ph + 0.12), pw, ph, 0.06, 0.085, o.panel || color);
+    f.box(u + (o.hand === 'l' ? 0.1 : w - 0.18), h * 0.45, 0.08, 0.14, 0.06, 0.14, o.knob || C.gold, { id });
+    return id;
+  };
+  f.sign = (u, v, w, h, d, def, o) => { // textured quad; shares an id with its backing board when given
+    o = o || {}; const g = new T.PlaneGeometry(w, h), id = o.id !== undefined ? o.id : newId();
+    g.setAttribute('aId', new T.Float32BufferAttribute([id, id, id, id], 1));
+    const mesh = new T.Mesh(g); mesh.matrixAutoUpdate = false; mesh.matrix.multiplyMatrices(m, M(u + w / 2, v + h / 2, d, 1, 1, 1)); mesh.matrixWorldNeedsUpdate = true;
+    mesh.userData = { def, glow: o.glow === undefined ? 1 : o.glow }; mesh.frustumCulled = false; SIGNS.push(mesh); return mesh;
+  };
+  f.lamp = (u, v, d, col) => { const id = newId(); f.box(u - 0.03, v, 0.06, 0.06, 0, d, col || C.metal, { id }); f.box(u - 0.03, v - 0.25, 0.06, 0.3, d - 0.06, d, col || C.metal, { id }); f.cyl(u, v - 0.42, d - 0.03, 0.13, 0.18, col || C.metal, { id, top: 0.4, seg: 8 }); };
+  return f;
+}
+
+// windows on a grid, used by every filler building
+function winGrid(f, u0, u1, v0, floors, fh, n, o) {
+  o = o || {}; const ww = o.w || 1.0, wh = o.h || 1.7, gap = (u1 - u0 - n * ww) / (n + 1);
+  for (let j = 0; j < floors; j++) for (let i = 0; i < n; i++) f.win(u0 + gap + i * (ww + gap), v0 + j * fh, ww, wh, Object.assign({ my: 1, sill: true }, o));
+}
