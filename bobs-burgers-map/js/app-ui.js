@@ -4,6 +4,11 @@
   const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), cv = R.canvas;
   buildWorld();
   R.meshOf(WORLD); R.meshOf(DYN.wires).layers.set(1);
+  { const g = R.meshOf(DYN.glass, R.glassMat); g.layers.set(1); g.renderOrder = 5; }
+  for (const d of DYN.doors) { // hinged leaves, plus anything hung on them
+    const m = d.mesh = R.meshOf(d.b); m.position.set(d.x, d.y, d.z); m.rotation.y = d.a0; d.t = 0;
+    for (const s of d.signs) { const g = new T.PlaneGeometry(s.w, s.h); g.setAttribute('aId', new T.Float32BufferAttribute([0.5, 0.5, 0.5, 0.5], 1)); const p = new T.Mesh(g, R.signMat(s.def)); p.material.uniforms.uGlow.value = 0.9; p.position.set(s.x + s.w / 2, s.y + s.h / 2, 0.035); m.add(p); }
+  }
   const wheel = R.meshOf(DYN.wheelParts.wheel); wheel.position.set(WHEEL.x, WHEEL.y, WHEEL.z);
   const car0 = R.meshOf(DYN.wheelParts.car), cars = [car0]; for (let i = 1; i < 16; i++) { const m = new T.Mesh(car0.geometry, car0.material); R.scene.add(m); cars.push(m); }
   for (const s of SIGNS) { s.material = R.signMat(s.userData.def); s.material.uniforms.uGlow.value = s.userData.glow; R.scene.add(s); }
@@ -13,11 +18,11 @@
   // ---------- view state ----------
   const pcam = new T.PerspectiveCamera(60, 1, 0.15, 1600), ocam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1600), mini = new T.OrthographicCamera(-36, 36, 36, -36, 1, 600);
   const V = {
-    mode: 'orbit', labels: true,
+    mode: 'orbit', labels: true, cut: 'off',
     walk: { x: 0.6, z: 4.2, yaw: 0, pitch: 0.2, y: 0 },
     orb: { t: new T.Vector3(-1, 5, -9), d: 50, az: 0.3, el: 0.7 },
     iso: { t: new T.Vector3(-1, 0, -7), d: 52, az: 0.5, el: 0.74 },
-    map: { x: -14, z: 0, h: 124 }, title: { x: -1.6, y: 8.2, h: 20 }, tour: { t: 0 }
+    map: { x: -14, z: 0, h: 124 }, title: { x: -1.6, y: 9.65, h: 20 }, tour: { t: 0 }
   };
   const tourPos = new T.CatmullRomCurve3([[-128, 34, 14], [-84, 16, 4], [-52, 5, 1.5], [-20, 2.4, 2.6], [1, 3, 5.6], [14, 4, 3], [22, 16, -5.5], [10, 40, 34], [-30, 46, -54]].map(p => new T.Vector3(...p)), true);
   const tourLook = new T.CatmullRomCurve3([[-20, 4, 0], [-30, 5, -2], [-10, 5, -6], [0, 5, -9], [0, 5.5, -9], [2, 4, 12], [0, 2, 0], [0, 3, -10], [-2, 2, -22]].map(p => new T.Vector3(...p)), true);
@@ -52,15 +57,15 @@
 
   // ---------- movement ----------
   const keys = new Set(); let jx = 0, jy = 0;
-  const hit = (x, z) => { const r = 0.35; for (const s of SOLIDS) if (x > s[0] - r && x < s[2] + r && z > s[1] - r && z < s[3] + r) return true; return false; };
+  const hit = (x, z, y) => { const r = 0.3; for (const s of SOLIDS) { if (s.length > 4 && (y + 1.7 < s[4] || y + 0.45 > s[5])) continue; if (x > s[0] - r && x < s[2] + r && z > s[1] - r && z < s[3] + r) return true; } return false; };
   function axes() { const k = c => keys.has(c) ? 1 : 0; return { f: k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') - jy, s: k('KeyD') - k('KeyA') + jx, turn: k('ArrowLeft') + k('KeyQ') - k('ArrowRight') - k('KeyE'), run: keys.has('ShiftLeft') || keys.has('ShiftRight') }; }
   function move(dt) {
     const a = axes(), m = V.mode;
     if (m === 'walk') {
-      const w = V.walk, sp = a.run ? 11 : 4.6; w.yaw += a.turn * 1.9 * dt;
-      const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), dx = (fx * a.f - fz * a.s) * sp * dt, dz = (fz * a.f + fx * a.s) * sp * dt, inside = hit(w.x, w.z);
-      if (inside || !hit(w.x + dx, w.z)) w.x += dx; if (inside || !hit(w.x, w.z + dz)) w.z += dz;
-      w.x = clamp(w.x, -163.5, 138); w.z = clamp(w.z, -150, 150); w.y += (groundAt(w.x, w.z) - w.y) * Math.min(1, dt * 12);
+      const w = V.walk, indoors = !!roomAt(w.x, w.z, w.y), sp = indoors ? (a.run ? 5 : 2.7) : (a.run ? 11 : 4.6); w.yaw += a.turn * 1.9 * dt;
+      const fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw), dx = (fx * a.f - fz * a.s) * sp * dt, dz = (fz * a.f + fx * a.s) * sp * dt, inside = hit(w.x, w.z, w.y);
+      if (inside || !hit(w.x + dx, w.z, w.y)) w.x += dx; if (inside || !hit(w.x, w.z + dz, w.y)) w.z += dz;
+      w.x = clamp(w.x, -163.5, 138); w.z = clamp(w.z, -150, 150); w.y += (groundAt(w.x, w.z, w.y) - w.y) * Math.min(1, dt * 14);
     } else if (m === 'orbit' || m === 'iso') { const o = m === 'orbit' ? V.orb : V.iso, sp = o.d * 0.6 * dt; o.az += a.turn * 1.2 * dt; o.t.x += (-Math.sin(o.az) * a.f + Math.cos(o.az) * a.s) * sp; o.t.z += (-Math.cos(o.az) * a.f - Math.sin(o.az) * a.s) * sp; }
     else if (m === 'map') { V.map.x += a.s * V.map.h * 0.6 * dt; V.map.z -= a.f * V.map.h * 0.6 * dt; }
     else if (m === 'title') { V.title.x += a.s * V.title.h * 0.6 * dt; V.title.y = clamp(V.title.y + a.f * V.title.h * 0.6 * dt, 1, 40); }
@@ -85,13 +90,13 @@
     else if ((m === 'orbit' || m === 'iso') && !alt) { const o = m === 'orbit' ? V.orb : V.iso; o.az -= dx * 0.0052; o.el = clamp(o.el + dy * 0.0052, 0.05, 1.52); }
     else pan(dx, dy);
   });
-  const up = e => { if (!pts.delete(e.pointerId)) return; pinch = 0; if (moved < 6 && performance.now() - downT < 400) { ray.setFromCamera(ndcOf(e), lastCam); if (ray.intersectObject(DYN.storeSign).length) nextTenant(); } };
+  const up = e => { if (!pts.delete(e.pointerId)) return; pinch = 0; if (moved < 6 && performance.now() - downT < 400) { ray.setFromCamera(ndcOf(e), lastCam); if (ray.intersectObject(DYN.storeSign).length) nextTenant(); else { const h = ray.intersectObject(DYN.burgerSign)[0]; if (h && h.distance < 14) nextBurger(); } } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('wheel', e => { e.preventDefault(); if (V.mode === 'tour') leaveTour(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
   cv.addEventListener('dblclick', e => { // drop to street level where you pointed
     if (V.mode === 'walk' || V.mode === 'title') return; ray.setFromCamera(ndcOf(e), lastCam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -0.01) return;
-    const k = -o.y / d.y; V.walk.x = o.x + d.x * k; V.walk.z = o.z + d.z * k; V.walk.pitch = 0.08; setView('walk');
+    const lv = LEVEL[V.cut], k = (lv - o.y) / d.y; V.walk.x = o.x + d.x * k; V.walk.z = o.z + d.z * k; V.walk.y = lv; V.walk.pitch = 0.08; if (!roomAt(V.walk.x, V.walk.z, lv)) V.walk.y = 0.15; setView('walk', false, true);
   });
   addEventListener('keydown', e => {
     if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.metaKey || e.ctrlKey) return; keys.add(e.code);
@@ -111,14 +116,25 @@
   // ---------- panel ----------
   const coarse = matchMedia('(pointer: coarse)').matches;
   const HINTS = {
-    walk: coarse ? 'Use the stick to walk and drag the scene to look around.' : 'W A S D or arrow keys to walk, drag to look, Shift to run.',
+    walk: (coarse ? 'Use the stick to walk and drag the scene to look around.' : 'W A S D or arrow keys to walk, drag to look, Shift to run.') + ' Doors open as you reach them: go in through the glass door, or take the brown door up to the apartment.',
     orbit: 'Drag to orbit. Right-drag or two fingers to pan, scroll or pinch to zoom. Double-click the ground to walk from there.',
-    iso: 'Drag to turn the diorama. Right-drag or two fingers to pan, scroll or pinch to zoom.',
+    iso: 'Drag to turn the diorama. Right-drag or two fingers to pan, scroll or pinch to zoom. Pick a floor under Inside Bob\'s to lift the roof off.',
     map: 'North side of the street is up, the wharf is west. Drag to pan, scroll or pinch to zoom, double-click to walk from there.',
     title: 'The straight-on framing from the opening titles. Drag to pan, scroll to zoom.',
     tour: 'A looping fly-through from the wharf to the restaurant. Drag the scene to take over.'
   };
-  function setView(m, keepHash) {
+  const LEVEL = { off: 0.15, rest: BOB.F1, apt: BOB.F2, base: BOB.FB }, CUT = { off: 1e6, rest: 4.15, apt: 9.2, base: -0.3 };
+  const SPOT = { off: [0.6, 4.2, 0], rest: [-2.95, -9.4, 0], apt: [3.0, -17.0, Math.PI / 2], base: [-3.4, -21.4, -Math.PI / 2] };
+  const toSpot = c => Object.assign(V.walk, { x: SPOT[c][0], z: SPOT[c][1], yaw: SPOT[c][2], y: LEVEL[c], pitch: c === 'off' ? 0.2 : 0.04 });
+  function setCut(c) { // step inside: walking puts you on that floor, the other views lift the roof off
+    V.cut = c; document.querySelectorAll('#cuts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cut === c)); toSpot(c);
+    const tall = R.st.w < R.st.h ? 1.7 : 1, lv = LEVEL[c];
+    if (c === 'off') { V.orb.t.set(-1, 5, -9); V.orb.d = 50 * tall; V.orb.el = 0.7; V.orb.az = 0.3; V.iso.t.set(-1, 0, -7); V.iso.d = 52 * tall; V.map.x = -14; V.map.z = 0; V.map.h = 124 * tall; return; }
+    if (V.mode === 'title' || V.mode === 'tour') setView('iso');
+    const cz = c === 'base' ? -19.5 : -16; V.orb.t.set(0, lv + 1, cz); V.orb.d = 27 * tall; V.orb.el = 1.0; V.orb.az = 0.4; V.iso.t.set(0, lv, cz); V.iso.d = 21 * tall; V.iso.az = 0.5; V.iso.el = 0.85; V.map.x = 0; V.map.z = cz; V.map.h = 19 * tall;
+  }
+  function setView(m, keepHash, keepPos) {
+    if (m === 'walk' && !keepPos && V.cut !== 'off' && !roomAt(V.walk.x, V.walk.z, V.walk.y)) toSpot(V.cut);
     V.mode = m; document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === m));
     $('hint').textContent = HINTS[m]; $('mini').hidden = m !== 'walk'; $('stick').hidden = !(m === 'walk' && coarse); if (m !== 'walk') $('near').hidden = true;
     if (!keepHash) try { history.replaceState(null, '', '#' + m); } catch (_) { }
@@ -128,32 +144,37 @@
   function setNight(n) { R.st.night = n; $('night').setAttribute('aria-pressed', n); }
   function setLabels(n) { V.labels = n; $('lab').setAttribute('aria-pressed', n); $('labels').hidden = !n; }
   function nextTenant() { DYN.storeIdx = (DYN.storeIdx + 1) % STORE_NAMES.length; DYN.storeTex.redraw(); showTenant(); }
-  function showTenant() { const [a, b] = STORE_NAMES[DYN.storeIdx]; $('tenant').textContent = a ? a + (b ? ', ' + b : '') : 'Vacant, for lease'; }
+  function nextBurger() { DYN.burgerIdx = (DYN.burgerIdx + 1) % BURGERS.length; DYN.burgerTex.redraw(); showTenant(); }
+  function showTenant() { const [a, b] = STORE_NAMES[DYN.storeIdx]; $('tenant').textContent = 'Next door: ' + (a ? a + (b ? ', ' + b : '') : 'vacant, for lease') + '. On the board: ' + BURGERS[DYN.burgerIdx] + '.'; }
   $('views').addEventListener('click', e => { const v = e.target.dataset.view; if (v) { if (v === 'tour') V.tour.t = 0; setView(v); } });
   $('styles').addEventListener('click', e => { if (e.target.dataset.style) setStyle(e.target.dataset.style); });
   $('night').addEventListener('click', () => setNight(!R.st.night)); $('lab').addEventListener('click', () => setLabels(!V.labels));
-  $('line').addEventListener('input', e => { R.st.line = +e.target.value; }); $('tenantBtn').addEventListener('click', nextTenant);
+  $('line').addEventListener('input', e => { R.st.line = +e.target.value; }); $('tenantBtn').addEventListener('click', nextTenant); $('burgerBtn').addEventListener('click', nextBurger);
+  $('cuts').addEventListener('click', e => { if (e.target.dataset.cut) setCut(e.target.dataset.cut); });
   $('menuBtn').addEventListener('click', () => { const o = $('panel').classList.toggle('open'); $('menuBtn').setAttribute('aria-expanded', o); });
   PLACES.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.n; $('place').appendChild(o); });
-  $('place').addEventListener('change', e => { const p = PLACES[+e.target.value]; Object.assign(V.walk, { x: p.x, z: p.z, yaw: p.yaw, pitch: 0.12 }); V.orb.t.set(...p.t); V.orb.d = p.d; V.iso.t.set(p.t[0], 0, p.t[2]); V.map.x = p.t[0]; V.map.z = p.t[2]; if (V.mode === 'title' || V.mode === 'tour') setView('orbit'); e.target.blur(); cv.focus(); });
+  $('place').addEventListener('change', e => { const p = PLACES[+e.target.value]; if (V.cut !== 'off') setCut('off'); Object.assign(V.walk, { x: p.x, z: p.z, yaw: p.yaw, pitch: 0.12, y: 0.15 }); V.orb.t.set(...p.t); V.orb.d = p.d; V.iso.t.set(p.t[0], 0, p.t[2]); V.map.x = p.t[0]; V.map.z = p.t[2]; if (V.mode === 'title' || V.mode === 'tour') setView('orbit'); e.target.blur(); cv.focus(); });
 
   // ---------- labels ----------
-  const lv = new T.Vector3(), tags = LABELS.map(l => { const s = document.createElement('span'); s.textContent = l.name; s.className = l.y < 1 ? 'street' : l.major ? 'major' : ''; $('labels').appendChild(s); return s; });
+  { const seen = {}; for (const r of ROOMS) if (r.y !== null && !seen[r.name + r.y]) { seen[r.name + r.y] = 1; LABELS.push({ name: r.name, x: (r.x0 + r.x1) / 2, y: r.y + 0.3, z: (r.z0 + r.z1) / 2, room: r.y }); } }
+  const lv = new T.Vector3(), tags = LABELS.map(l => { const s = document.createElement('span'); s.textContent = l.name; s.className = l.room !== undefined ? 'room' : l.y < 1 ? 'street' : l.major ? 'major' : ''; $('labels').appendChild(s); return s; });
   const blocked = (ax, az, bx, bz) => { for (const s of SOLIDS) { let t0 = 0, t1 = 1; const dx = bx - ax, dz = bz - az, lo = [s[0] + 0.4, s[1] + 0.4], hi = [s[2] - 0.4, s[3] - 0.4]; if (lo[0] > hi[0] || lo[1] > hi[1]) continue; let ok = true;
     for (const [p, d, a, b] of [[ax, dx, lo[0], hi[0]], [az, dz, lo[1], hi[1]]]) { if (Math.abs(d) < 1e-9) { if (p < a || p > b) { ok = false; break; } } else { let u = (a - p) / d, v = (b - p) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) { ok = false; break; } } } if (ok) return true; } return false; };
-  let tw = []; const measure = () => { tw = tags.map(s => s.offsetWidth || 120); }, order = LABELS.map((_, i) => i).sort((a, b) => LABELS[b].major - LABELS[a].major);
+  let tw = []; const measure = () => { tw = tags.map(s => s.offsetWidth || 120); }, order = LABELS.map((_, i) => i).sort((a, b) => (LABELS[b].major ? 1 : 0) - (LABELS[a].major ? 1 : 0));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   function drawLabels(cam) {
     const m = V.mode, W = R.st.w, H = R.st.h, far = m === 'orbit' ? V.orb.d : m === 'iso' ? V.iso.d : m === 'map' ? V.map.h : 0, placed = []; if (!tw.length) measure();
+    const cutOn = V.cut !== 'off' && (m === 'orbit' || m === 'iso' || m === 'map'), indoors = m === 'walk' && roomAt(V.walk.x, V.walk.z, V.walk.y);
     order.forEach(i => {
-      const l = LABELS[i], s = tags[i], street = l.y < 1; lv.set(l.x, m === 'map' ? 0 : l.y, m === 'map' && l.mz !== undefined ? l.mz : l.z); const dist = lv.distanceTo(cam.position); lv.project(cam);
+      const l = LABELS[i], s = tags[i], street = l.room === undefined && l.y < 1;
+      if (l.room !== undefined ? !(cutOn && Math.abs(l.room - LEVEL[V.cut]) < 0.1) : (cutOn || indoors)) { s.style.display = 'none'; return; } lv.set(l.x, m === 'map' && l.room === undefined ? 0 : l.y, m === 'map' && l.mz !== undefined ? l.mz : l.z); const dist = lv.distanceTo(cam.position); lv.project(cam);
       let show = lv.z > -1 && lv.z < 1 && Math.abs(lv.x) < 1.1 && Math.abs(lv.y) < 1.1;
-      if (m === 'walk' || m === 'tour') show = show && !street && dist < (l.major ? 120 : 55) && !(m === 'walk' && blocked(V.walk.x, V.walk.z, l.x, l.z)); else if (m === 'title') show = show && !street && l.z < 0; else show = show && (l.major || far < 150) && far < 330;
+      if (m === 'walk' || m === 'tour') show = show && !street && dist < (l.major ? 120 : 55) && !(m === 'walk' && blocked(V.walk.x, V.walk.z, l.x, l.z)); else if (m === 'title') show = show && !street && l.z < 0; else show = show && (l.major || l.room !== undefined || far < 150) && far < 330;
       if (show) { const sx = (lv.x + 1) / 2 * W, sy = (1 - lv.y) / 2 * H, r = [sx - tw[i] / 2 - 3, sy - 24, sx + tw[i] / 2 + 3, sy + 2]; if (placed.some(p => r[0] < p[2] && r[2] > p[0] && r[1] < p[3] && r[3] > p[1])) show = false; else placed.push(r); }
       s.style.display = show ? '' : 'none'; if (show) s.style.transform = `translate(${((lv.x + 1) / 2 * W).toFixed(1)}px,${((1 - lv.y) / 2 * H).toFixed(1)}px) translate(-50%,-100%)`;
     });
   }
-  function nearTag() { const w = V.walk, fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw); let best = null, bd = 34; for (const l of LABELS) if (l.y > 1) { const dx = l.x - w.x, dz = l.z - w.z, d = Math.hypot(dx, dz), sc = d * (1.6 - (dx * fx + dz * fz) / (d || 1)); if (d < 60 && sc < bd) { bd = sc; best = l; } } $('near').hidden = !best; if (best) $('near').textContent = best.name; }
+  function nearTag() { const rm = roomAt(V.walk.x, V.walk.z, V.walk.y); if (rm) { $('near').hidden = false; $('near').textContent = rm.name; return; } const w = V.walk, fx = -Math.sin(w.yaw), fz = -Math.cos(w.yaw); let best = null, bd = 34; for (const l of LABELS) if (l.y > 1 && l.room === undefined) { const dx = l.x - w.x, dz = l.z - w.z, d = Math.hypot(dx, dz), sc = d * (1.6 - (dx * fx + dz * fz) / (d || 1)); if (d < 60 && sc < bd) { bd = sc; best = l; } } $('near').hidden = !best; if (best) $('near').textContent = best.name; }
 
   // ---------- loop ----------
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; let last = performance.now(), spin = 0, slow = 0, n = 0;
@@ -162,18 +183,21 @@
     const dt = Math.min(0.1, (now - last) / 1000); last = now; n++;
     move(dt); if (V.mode === 'tour') V.tour.t += dt; if (!reduce) spin += dt * 0.11;
     wheel.rotation.x = spin; cars.forEach((c, i) => { const a = i * Math.PI / 8 + spin; c.position.set(WHEEL.x, WHEEL.y + Math.cos(a) * WHEEL.R, WHEEL.z + Math.sin(a) * WHEEL.R); });
+    for (const d of DYN.doors) { const w = V.walk, near = V.mode === 'walk' && Math.abs(w.y - d.y) < 1.3 && Math.hypot(w.x - d.x - Math.cos(d.a0) * d.w / 2, w.z - d.z + Math.sin(d.a0) * d.w / 2) < 1.75; d.t += ((near ? 1 : 0) - d.t) * Math.min(1, dt * 7); d.mesh.rotation.y = d.a0 + (d.a1 - d.a0) * d.t; }
+    R.st.clipY = V.mode === 'orbit' || V.mode === 'iso' || V.mode === 'map' ? CUT[V.cut] : 1e6;
     const c = applyCamera(); lastCam = c.cam; R.render(c.cam, focus, c.ext, dt);
     if (V.mode === 'walk') {
-      const w = V.walk, r = $('mini').getBoundingClientRect(), cr = cv.getBoundingClientRect(); mini.position.set(w.x, 300, w.z); mini.up.set(0, 0, -1); mini.lookAt(w.x, 0, w.z); mini.updateMatrixWorld();
-      R.inset(mini, r.left - cr.left + 2, cr.bottom - r.bottom + 2, r.width - 4, r.height - 4); $('mini').firstElementChild.style.transform = `rotate(${-w.yaw}rad)`; if (n % 15 === 0) nearTag();
+      const w = V.walk, r = $('mini').getBoundingClientRect(), cr = cv.getBoundingClientRect(), rm = roomAt(w.x, w.z, w.y), e = rm ? 8 : 36;
+      if (mini.right !== e) { mini.left = -e; mini.right = e; mini.top = e; mini.bottom = -e; mini.updateProjectionMatrix(); } mini.position.set(w.x, 300, w.z); mini.up.set(0, 0, -1); mini.lookAt(w.x, 0, w.z); mini.updateMatrixWorld();
+      R.inset(mini, r.left - cr.left + 2, cr.bottom - r.bottom + 2, r.width - 4, r.height - 4, rm ? w.y + 2.3 : undefined); $('mini').firstElementChild.style.transform = `rotate(${-w.yaw}rad)`; if (n % 4 === 0) nearTag();
     }
     if (V.labels) drawLabels(c.cam);
     if (n === 2) $('loading').hidden = true;
     slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 90 && !R.st.lowQ) { R.st.lowQ = true; R.resize(); } // drop supersampling on slow GPUs
   }
   addEventListener('resize', R.resize); R.resize();
-  if (R.st.w < R.st.h) { V.orb.d = 76; V.iso.d = 84; V.map.h = 200; V.title.h = 30; V.title.y = 12.5; } // portrait screens start further back
-  const h0 = location.hash.slice(1); setView(HINTS[h0] ? h0 : 'orbit', true); setStyle('cartoon'); showTenant();
-  window.OA = { V, R, setView, setStyle, setNight, setLabels, nextTenant };
+  if (R.st.w < R.st.h) { V.orb.d = 76; V.iso.d = 84; V.map.h = 200; V.title.h = 30; V.title.y = 14.65; } // portrait screens start further back
+  const h0 = location.hash.slice(1); setView(HINTS[h0] ? h0 : 'orbit', true); setStyle('cartoon'); showTenant(); document.querySelector('#cuts button').setAttribute('aria-pressed', true);
+  window.OA = { sim(codes, dt, steps) { codes.forEach(c => keys.add(c)); for (let i = 0; i < steps; i++) move(dt); codes.forEach(c => keys.delete(c)); return [V.walk.x, V.walk.z, V.walk.y].map(v => +v.toFixed(2)); }, V, R, setView, setStyle, setNight, setLabels, nextTenant, nextBurger, setCut };
   requestAnimationFrame(frame);
 })();

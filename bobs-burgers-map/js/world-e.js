@@ -23,7 +23,7 @@ function massBlock(x0, z0, x1, z1) { // far skyline: plain volumes, no windows
 }
 
 function buildTown() {
-  box(420, -0.5, 0, 940, 0.08, 1900, '#9DBF8F');                                 // land beyond the paved core
+  { const id = newId(); for (const [x0, z0, x1, z1] of [[150, -950, 900, 950], [-50, -950, 150, -165], [-50, 165, 150, 950]]) box((x0 + x1) / 2, -0.5, (z0 + z1) / 2, x1 - x0, 0.48, z1 - z0, '#9DBF8F', { id }); } // land beyond the paved core (kept clear of the basement)
   // rows backing onto the alleys, and the next streets north and south
   fillRow(XW, XE, -43, 'n', 15); fillRow(-42, XE, 43, 's', 15);
   simpleHouse(Facade(-56, 30.5, 'w'), 12.5, 14, { floors: 3 });
@@ -45,10 +45,17 @@ function buildTown() {
 }
 
 function buildWorld() {
-  buildGround(); buildBobs(); buildMorts(); buildStore(); buildNorthRow();
+  buildGround(); buildBobs(); buildBobsInside(); buildApartment(); buildMorts(); buildStore(); buildNorthRow();
   buildPestos(); buildStationery(); buildBank(); buildHotel(); buildSouthRow();
   buildWharf(); buildProps(); buildTown();
   DYN.wheelParts = buildWheel();
 }
-// ground height for walking: carriageways sit one kerb lower than everything else
-function groundAt(x, z) { for (const r of ROADS) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) return 0; return CURB; }
+// Height of the floor under a walker at (x, z) whose feet are at y: the highest surface within a step up.
+// Outdoors that is the road or the kerb; inside the restaurant it is whichever storey (or stair) you are on.
+function groundAt(x, z, y) {
+  let best = -1e9; const lim = y + 0.65;
+  if (!(x > -4 && x < 4 && z > -FZ - BD && z < -FZ)) { let g = CURB; for (const r of ROADS) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) { g = 0; break; } if (g <= lim) best = g; }
+  for (const f of FLOORS) if (x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) { const h = f.axis ? f.y0 + (f.y1 - f.y0) * (f.axis === 'x' ? (x - f.x0) / (f.x1 - f.x0) : (z - f.z0) / (f.z1 - f.z0)) : f.y; if (h <= lim && h > best) best = h; }
+  return best > -1e8 ? best : y;
+}
+const roomAt = (x, z, y) => ROOMS.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1 && (r.y === null ? y > BOB.F1 + 0.3 && y < BOB.F2 - 0.05 || z > -12.9 && y < BOB.F2 - 0.05 : Math.abs(y - r.y) < 1.2));

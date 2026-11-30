@@ -2,7 +2,8 @@
 /* Renderer: one lit colour pass, one normal+id pass, a sun shadow map, and a
    composite pass that inks outlines the way the show's backgrounds are drawn. */
 const LIGHT_GLSL = `
-uniform int uStyle; uniform float uNight, uShadowOn, uShTexel; uniform vec3 uSun, uClay; uniform sampler2D tShadow; uniform mat4 uShadowM;
+uniform int uStyle; uniform float uNight, uShadowOn, uShTexel, uClipY; uniform vec4 uClipR; uniform vec3 uSun, uClay; uniform sampler2D tShadow; uniform mat4 uShadowM;
+void cut(vec3 p) { if (p.y > uClipY && p.x > uClipR.x && p.x < uClipR.z && p.z > uClipR.y && p.z < uClipR.w) discard; }
 float shadowAt(vec3 wp, vec3 n) {
   vec4 sc = uShadowM * vec4(wp + n * 0.12, 1.0); vec3 p = sc.xyz * 0.5 + 0.5;
   if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
@@ -16,11 +17,13 @@ vec3 shade(vec3 day, vec3 night, float emit, vec3 n, vec3 wp) {
   if (uStyle == 0) { // cel: three flat tones, hard shadow edge
     float tone = 0.85 + 0.09 * step(0.05, ndl) + 0.06 * step(0.6, ndl);
     tone = mix(0.85, tone, smoothstep(0.3, 0.7, sh));
+    tone = mix(tone, max(tone, 0.90 + 0.04 * abs(n.x) + 0.08 * step(0.5, n.y)), step(0.5, emit));
     vec3 nt = mix(night * (0.86 + 0.14 * step(0.05, ndl)), night, clamp(emit, 0.0, 1.0));
     return mix(day * tone, nt, uNight);
   }
   vec3 base = uStyle == 2 ? uClay : day; float up = n.y * 0.5 + 0.5, d = max(ndl, 0.0) * sh;
   vec3 dayc = base * (mix(vec3(0.40, 0.38, 0.42), vec3(0.60, 0.70, 0.84), up) * 0.78 + vec3(1.0, 0.93, 0.80) * d * 0.92);
+  dayc = mix(dayc, max(dayc, base * (0.66 + 0.2 * up + 0.06 * abs(n.x))), step(0.5, emit));
   vec3 ntc = base * (vec3(0.07, 0.09, 0.17) * (0.6 + 0.4 * up) + vec3(0.15, 0.19, 0.32) * d) + night * emit * (uStyle == 2 ? 0.9 : 1.0);
   return mix(dayc, ntc, uNight);
 }`;
@@ -30,30 +33,31 @@ const R = (() => {
   renderer.autoClear = false;
   const scene = new T.Scene(), U = { // shared uniforms
     uStyle: { value: 0 }, uNight: { value: 0 }, uShadowOn: { value: 1 }, uShTexel: { value: 1 / 2048 }, uSun: { value: new T.Vector3() }, uClay: { value: new T.Color('#E7E1D6') },
-    tShadow: { value: null }, uShadowM: { value: new T.Matrix4() }
+    tShadow: { value: null }, uShadowM: { value: new T.Matrix4() }, uClipY: { value: 1e6 }, uClipR: { value: new T.Vector4(-4.7, -24.2, 4.7, -7.1) }
   };
-  const worldMat = new T.ShaderMaterial({
-    uniforms: U,
+  const mkWorld = alpha => new T.ShaderMaterial({
+    uniforms: Object.assign({ uAlpha: { value: alpha } }, U), transparent: alpha < 1, depthWrite: alpha >= 1, side: alpha < 1 ? T.DoubleSide : T.FrontSide,
     vertexShader: `attribute vec3 aColor, aNight; attribute float aEmit; varying vec3 vC, vNi, vN, vW; varying float vE;
       void main(){ vC = aColor; vNi = aNight; vE = aEmit; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `varying vec3 vC, vNi, vN, vW; varying float vE; ${LIGHT_GLSL}
-      void main(){ gl_FragColor = vec4(shade(vC, vNi, vE, normalize(vN), vW), 1.0); }`
+    fragmentShader: `uniform float uAlpha; varying vec3 vC, vNi, vN, vW; varying float vE; ${LIGHT_GLSL}
+      void main(){ cut(vW); gl_FragColor = vec4(shade(vC, vNi, vE, normalize(vN), vW), uAlpha); }`
   });
+  const worldMat = mkWorld(1), glassMat = mkWorld(0.3);
   const signMat = def => new T.ShaderMaterial({
     uniforms: Object.assign({ map: { value: def.tex }, uGlow: { value: 1 } }, U),
     vertexShader: `varying vec2 vUv; varying vec3 vN, vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform sampler2D map; uniform float uGlow; varying vec2 vUv; varying vec3 vN, vW; ${LIGHT_GLSL}
-      void main(){ vec3 t = texture2D(map, vUv).rgb; gl_FragColor = vec4(shade(t, mix(t * vec3(0.24, 0.28, 0.44), t, uGlow), uGlow, normalize(vN), vW), 1.0); }`
+      void main(){ cut(vW); vec3 t = texture2D(map, vUv).rgb; gl_FragColor = vec4(shade(t, mix(t * vec3(0.24, 0.28, 0.44), t, uGlow), uGlow, normalize(vN), vW), 1.0); }`
   });
   const gMat = new T.ShaderMaterial({
-    blending: T.NoBlending,
-    vertexShader: `attribute float aId; varying vec3 vN; varying float vId; void main(){ vN = normalize(normalMatrix * normal); vId = aId; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `varying vec3 vN; varying float vId; void main(){ gl_FragColor = vec4(normalize(vN) * 0.5 + 0.5, vId); }`
+    blending: T.NoBlending, uniforms: { uClipY: U.uClipY, uClipR: U.uClipR },
+    vertexShader: `attribute float aId; varying vec3 vN, vW; varying float vId; void main(){ vN = normalize(normalMatrix * normal); vId = aId; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uClipY; uniform vec4 uClipR; varying vec3 vN, vW; varying float vId; void main(){ if (vW.y > uClipY && vW.x > uClipR.x && vW.x < uClipR.z && vW.z > uClipR.y && vW.z < uClipR.w) discard; gl_FragColor = vec4(normalize(vN) * 0.5 + 0.5, vId); }`
   });
-  function meshOf(b) {
+  function meshOf(b, mat) {
     const g = new T.BufferGeometry(), A = (n, a, s) => g.setAttribute(n, new T.Float32BufferAttribute(a, s));
     A('position', b.pos, 3); A('normal', b.nor, 3); A('aColor', b.col, 3); A('aNight', b.ncol, 3); A('aEmit', b.emit, 1); A('aId', b.id, 1);
-    g.computeBoundingSphere(); const m = new T.Mesh(g, worldMat); scene.add(m); return m;
+    g.computeBoundingSphere(); const m = new T.Mesh(g, mat || worldMat); scene.add(m); return m;
   }
   // sky: gradient, sun or moon, stars. Lives on layer 1 so it never reaches the ink pass.
   const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uSun: U.uSun, uNight: U.uNight, uPlain: { value: 0 } };
@@ -111,7 +115,7 @@ const R = (() => {
     cartoon: { s: 0, mode: 0, edge: 1, haze: 0.5, shadow: 1 }, real: { s: 1, mode: 0, edge: 0, haze: 0.85, shadow: 1 }, clay: { s: 2, mode: 0, edge: 0.55, haze: 0.5, shadow: 1 },
     lines: { s: 3, mode: 1, edge: 1, haze: 0, shadow: 0 }, blueprint: { s: 3, mode: 2, edge: 1, haze: 0, shadow: 0 }, wire: { s: 3, mode: 0, edge: 0, haze: 0, shadow: 0, wire: true }, normals: { s: 3, mode: 3, edge: 0.6, haze: 0, shadow: 0 }
   };
-  const st = { style: 'cartoon', night: false, nightT: 0, line: 1.5, pr: 1, ss: 1, w: 1, h: 1 };
+  const st = { style: 'cartoon', night: false, nightT: 0, line: 1.5, pr: 1, ss: 1, w: 1, h: 1, clipY: 1e6 };
   const sunDay = new T.Vector3(-0.42, 0.74, 0.52).normalize(), sunNight = new T.Vector3(0.5, 0.62, 0.6).normalize();
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; st.pr = Math.min(devicePixelRatio || 1, 2); st.w = w; st.h = h;
@@ -123,14 +127,14 @@ const R = (() => {
   function render(cam, focus, extent, dt) {
     const S = STYLES[st.style]; st.nightT += ((st.night ? 1 : 0) - st.nightT) * Math.min(1, dt * 4); const n = st.nightT;
     U.uStyle.value = S.s; U.uNight.value = n; U.uShadowOn.value = S.shadow; U.uSun.value.copy(n > 0.5 ? sunNight : sunDay);
-    worldMat.wireframe = !!S.wire;
+    worldMat.wireframe = glassMat.wireframe = !!S.wire; U.uClipY.value = st.clipY;
     // sky and haze colours per style
     const plain = S.mode === 1 || S.mode === 2 || S.wire;
     skyU.uPlain.value = plain ? 1 : 0;
     if (S.wire) { skyU.uTop.value.set('#14161C'); skyU.uHor.value.set('#1C1F27'); }
     else if (S.s === 2) { skyU.uTop.value.set('#C9D3DC').lerp(_c.set('#1A2030'), n); skyU.uHor.value.set('#EEF0EE').lerp(_c.set('#2A3144'), n); }
     else { skyU.uTop.value.set('#58B4EA').lerp(_c.set('#0A1030'), n); skyU.uHor.value.set('#CFEBF7').lerp(_c.set('#27376A'), n); }
-    PU.uHazeCol.value.copy(skyU.uHor.value); PU.uHaze.value = S.haze * (1 - 0.35 * n); PU.uMode.value = S.mode; PU.uEdge.value = S.edge;
+    PU.uHazeCol.value.copy(skyU.uHor.value); PU.uHaze.value = cam.isOrthographicCamera ? 0 : S.haze * (1 - 0.35 * n); PU.uMode.value = S.mode; PU.uEdge.value = S.edge;
     PU.uInk.value.set(S.mode === 2 ? '#EAF3FF' : S.mode === 3 ? '#101018' : C.ink); if (S.s === 0) PU.uInk.value.lerp(_c.set('#05060C'), n);
     PU.uPaper.value.set(S.mode === 2 ? '#1D4E89' : '#F3EDDF'); PU.uLine.value = st.line * st.pr * st.ss * (S.mode === 2 ? 0.7 : 1) * (cam.isOrthographicCamera ? Math.max(0.4, Math.min(1, 90 / (cam.top - cam.bottom))) : 1);
     PU.uNear.value = cam.near; PU.uFar.value = cam.far; PU.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; PU.uFade.value = cam.isOrthographicCamera ? 0 : 1;
@@ -149,10 +153,10 @@ const R = (() => {
     scene.overrideMaterial = gMat; cam.layers.disable(1); renderer.setRenderTarget(gRT); renderer.setClearColor(0x8080ff, 0); renderer.clear(); renderer.render(scene, cam);
     scene.overrideMaterial = null; renderer.setRenderTarget(null); renderer.setViewport(0, 0, st.w, st.h); renderer.setScissorTest(false); renderer.render(postScene, postCam);
   }
-  function inset(cam, x, y, w, h) { // small unlit plan view drawn straight to the canvas
-    const s = U.uStyle.value, so = U.uShadowOn.value; U.uStyle.value = 0; U.uShadowOn.value = 0; const wf = worldMat.wireframe; worldMat.wireframe = false;
+  function inset(cam, x, y, w, h, clipY) { // small unlit plan view drawn straight to the canvas; clipY lifts the roof off when you are indoors
+    const s = U.uStyle.value, so = U.uShadowOn.value; U.uStyle.value = 0; U.uShadowOn.value = 0; U.uClipY.value = clipY === undefined ? 1e6 : clipY; const wf = worldMat.wireframe; worldMat.wireframe = false;
     renderer.setRenderTarget(null); renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.setScissorTest(true); renderer.setClearColor(_c2.set(C.road).lerp(_c.set('#101624'), st.nightT), 1); renderer.clear();
     cam.layers.disable(1); renderer.render(scene, cam); renderer.setScissorTest(false); renderer.setViewport(0, 0, st.w, st.h); U.uStyle.value = s; U.uShadowOn.value = so; worldMat.wireframe = wf;
   }
-  return { renderer, scene, canvas, st, STYLES, meshOf, signMat, resize, render, inset };
+  return { renderer, scene, canvas, st, STYLES, meshOf, signMat, glassMat, resize, render, inset };
 })();

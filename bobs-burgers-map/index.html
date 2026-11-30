@@ -18,6 +18,7 @@
   #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   #labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 13px/1 var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--label-ink); background: var(--label); border: 1.5px solid var(--line); padding: 3px 6px 2px; will-change: transform; }
   #labels span.major { font-size: 14px; background: var(--pop); color: var(--on-pop); }
+  #labels span.room { background: var(--panel); font-size: 12px; }
   #labels span.street { background: none; border: 0; color: #FFFBE6; font: 400 15px/1 var(--display); letter-spacing: .12em; text-shadow: 0 0 3px #2B2320, 0 0 3px #2B2320, 0 1px 0 #2B2320; }
   #hud { position: absolute; inset: 0; pointer-events: none; padding-block: 12px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
   #hud > * { pointer-events: auto; }
@@ -69,6 +70,8 @@
       <div><h2>View</h2><div class="seg" id="views">
         <button type="button" data-view="walk">Walk</button><button type="button" data-view="orbit">Orbit</button><button type="button" data-view="map">Top-down</button>
         <button type="button" data-view="iso">Isometric</button><button type="button" data-view="title">Title card</button><button type="button" data-view="tour">Tour</button></div></div>
+      <div><h2>Inside Bob's</h2><div class="seg" id="cuts">
+        <button type="button" data-cut="off">Street</button><button type="button" data-cut="rest">Restaurant</button><button type="button" data-cut="apt">Apartment</button><button type="button" data-cut="base">Basement</button></div></div>
       <div><h2>Rendering</h2><div class="seg" id="styles">
         <button type="button" data-style="cartoon">Cartoon</button><button type="button" data-style="real">Realistic</button><button type="button" data-style="clay">Clay</button>
         <button type="button" data-style="lines">Line art</button><button type="button" data-style="blueprint">Blueprint</button><button type="button" data-style="wire">Wireframe</button><button type="button" data-style="normals">Normals</button></div></div>
@@ -76,7 +79,7 @@
         <button type="button" id="night" aria-pressed="false">Night</button><button type="button" id="lab" aria-pressed="true">Labels</button></div>
         <div class="row" style="margin-top:7px"><label for="line">Ink weight</label><input id="line" type="range" min="0.6" max="3.2" step="0.1" value="1.5"></div></div>
       <div><h2>Go to</h2><select id="place" aria-label="Jump to a place"></select></div>
-      <div><h2>Store next door</h2><button type="button" id="tenantBtn">New tenant</button><p id="tenant"></p></div>
+      <div><h2>Running gags</h2><div class="seg"><button type="button" id="tenantBtn">New tenant next door</button><button type="button" id="burgerBtn">New burger of the day</button></div><p id="tenant"></p></div>
       <p id="hint"></p>
       <p id="note">Unofficial fan-made map. Layout follows show stills; some filler buildings are invented.</p>
     </section>
@@ -94,6 +97,8 @@
 <script src="js/world-c.js"></script>
 <script src="js/world-d.js"></script>
 <script src="js/world-e.js"></script>
+<script src="js/world-f.js"></script>
+<script src="js/world-g.js"></script>
 <script src="js/app-render.js"></script>
 <script src="js/app-ui.js"></script>
 <script>if (!window.OA) document.getElementById('loading').textContent = 'This map needs WebGL, which is not available here';</script>

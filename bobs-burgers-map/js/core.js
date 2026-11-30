@@ -34,7 +34,8 @@ const WORLD = newBatch();
 let cur = WORLD;
 let _idc = 1;
 const newId = () => { _idc++; return ((_idc * 67) % 253 + 2) / 255; };
-const SOLIDS = [], LABELS = [], SIGNS = [], DYN = {};
+const SOLIDS = [], LABELS = [], SIGNS = [], DYN = {}, FLOORS = [], ROOMS = [];
+let INT = 0; // while set, parts are interior: they glow warm at night as if the lights are on
 
 const _colc = new T.Color(), colCache = {};
 function rgb(c) { if (Array.isArray(c)) return c; let v = colCache[c]; if (!v) { _colc.set(c); v = colCache[c] = [_colc.r, _colc.g, _colc.b]; } return v; }
@@ -46,7 +47,7 @@ function addGeo(geo, mat, color, o) {
   const p = geo.attributes.position, n = geo.attributes.normal, b = cur;
   _nm.getNormalMatrix(mat);
   const id = o.id !== undefined ? o.id : newId();
-  const c = rgb(color), nc = o.night ? rgb(o.night) : nightOf(c), e = o.emit || 0;
+  const c = rgb(color), nc = o.night ? rgb(o.night) : INT ? [c[0] * 0.95 + 0.02, c[1] * 0.85 + 0.01, c[2] * 0.6] : nightOf(c), e = o.emit !== undefined ? o.emit : INT ? 0.92 : 0;
   for (let i = 0; i < p.count; i++) {
     _v.fromBufferAttribute(p, i).applyMatrix4(mat); b.pos.push(_v.x, _v.y, _v.z);
     _n.fromBufferAttribute(n, i).applyMatrix3(_nm).normalize(); b.nor.push(_n.x, _n.y, _n.z);
@@ -92,7 +93,7 @@ function wire(a, b, sag, color, o) { // sagging cable
   for (let i = 1; i <= N; i++) { const k = i / N, p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - sag * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k]; beam(prev, p, 0.05, color || '#3A3230', Object.assign({ id }, o)); prev = p; }
   cur = keep;
 }
-const solid = (x0, z0, x1, z1) => SOLIDS.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]);
+const solid = (x0, z0, x1, z1, y0, y1) => SOLIDS.push(y0 === undefined ? [Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)] : [Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), y0, y1]);
 const label = (name, x, y, z, major, mz) => LABELS.push({ name, x, y, z, major: !!major, mz });
 
 // ---------- signs: canvas textures on their own quads ----------
@@ -137,7 +138,9 @@ function Facade(ox, oz, dir, oy) {
   f.win = (u, v, w, h, o) => {
     o = o || {}; const d = o.d || 0, ft = o.ft === undefined ? 0.1 : o.ft, out = o.out === undefined ? 0.1 : o.out, fr = o.fr || C.white;
     const lit = o.lit === undefined ? rnd() < 0.5 : (typeof o.lit === 'number' ? rnd() < o.lit : o.lit);
-    const nc = lit ? (o.litCol || C.lit) : C.dark, gid = f.box(u, v, w, h, d, d + 0.04, o.gl || C.glass, { night: nc, emit: lit ? 1 : 0 }), fid = newId(), fo = { id: fid };
+    const nc = lit ? (o.litCol || C.lit) : C.dark, fid = newId(), fo = { id: fid };
+    if (o.see || o.open) { if (o.see) glass(f, u, v, w, h, d + 0.05, o.glint); o = Object.assign({}, o, { glint: false }); }
+    const gid = o.see || o.open ? fid : f.box(u, v, w, h, d, d + 0.04, o.gl || C.glass, { night: nc, emit: lit ? 1 : 0 });
     if (ft > 0) { f.box(u - ft, v - ft, ft, h + 2 * ft, d, d + out, fr, fo); f.box(u + w, v - ft, ft, h + 2 * ft, d, d + out, fr, fo); f.box(u, v + h, w, ft, d, d + out, fr, fo); f.box(u, v - ft, w, ft, d, d + out, fr, fo); }
     const mt = o.mt || 0.06;
     for (let i = 1; i <= (o.mx || 0); i++) f.box(u + w * i / ((o.mx || 0) + 1) - mt / 2, v, mt, h, d, d + out * 0.8, fr, fo);
@@ -169,4 +172,41 @@ function Facade(ox, oz, dir, oy) {
 function winGrid(f, u0, u1, v0, floors, fh, n, o) {
   o = o || {}; const ww = o.w || 1.0, wh = o.h || 1.7, gap = (u1 - u0 - n * ww) / (n + 1);
   for (let j = 0; j < floors; j++) for (let i = 0; i < n; i++) f.win(u0 + gap + i * (ww + gap), v0 + j * fh, ww, wh, Object.assign({ my: 1, sill: true }, o));
+}
+
+// ---------- interiors: tinted glass, multi-level floors, walls with openings, swinging doors ----------
+DYN.glass = newBatch(); DYN.doors = [];
+function glass(f, u, v, w, h, d, glint) {
+  const keep = cur; cur = DYN.glass; const id = f.quad(u, v, w, h, d, C.glass, { night: '#2A3A60', emit: 0 });
+  if (glint) for (const k of [0.32, 0.62]) f.geo(G.quad, u + w * k, v + h * (0.75 - k * 0.3), d + 0.004, Math.min(w, h) * 0.34, 0.04, 1, '#FFFFFF', { rz: 0.85, id, night: '#8FA3C8', emit: 0 });
+  cur = keep;
+}
+function floorAt(x0, z0, x1, z1, y, color, o) { FLOORS.push({ x0, z0, x1, z1, y }); return color ? box((x0 + x1) / 2, y - 0.1, (z0 + z1) / 2, x1 - x0, 0.1, z1 - z0, color, o) : 0; }
+const ramp = (x0, z0, x1, z1, axis, y0, y1) => FLOORS.push({ x0, z0, x1, z1, axis, y0, y1 }); // y0 at the low coordinate, y1 at the high one
+const room = (name, x0, z0, x1, z1, y) => ROOMS.push({ name, x0, z0, x1, z1, y });
+/* Wall along x or z. Two skins, so each side takes its room's paint: `ca` faces north/west, `cb` south/east.
+   open: [from, to, bottom, top, casingColour?] holes along the wall; holes that start above knee height stay solid. */
+function iwall(o) {
+  const ax = Math.abs(o.x1 - o.x0) > Math.abs(o.z1 - o.z0), t = o.t || 0.1, a0 = ax ? Math.min(o.x0, o.x1) : Math.min(o.z0, o.z1), a1 = ax ? Math.max(o.x0, o.x1) : Math.max(o.z0, o.z1), c = ax ? o.z0 : o.x0;
+  const ia = o.ida !== undefined ? o.ida : newId(), ib = o.idb !== undefined ? o.idb : newId(), ops = (o.open || []).slice().sort((p, q) => p[0] - q[0]);
+  const part = (p0, p1, v0, v1) => { if (p1 - p0 < 0.004 || v1 - v0 < 0.004) return; const m = (p0 + p1) / 2, L = p1 - p0; for (const [off, col, id, ext] of [[-t / 4, o.ca, ia, o.extA], [t / 4, o.cb || o.ca, ib, o.extB]]) { const po = ext ? { id, emit: 0, night: nightOf(rgb(col)) } : { id }; ax ? box(m, v0, c + off, L, v1 - v0, t / 2, col, po) : box(c + off, v0, m, t / 2, v1 - v0, L, col, po); } };
+  const sol = (p0, p1) => ax ? solid(p0, c - t / 2, p1, c + t / 2, o.y0, o.y1) : solid(c - t / 2, p0, c + t / 2, p1, o.y0, o.y1);
+  let p = a0;
+  for (const [q0, q1, v0, v1, cas] of ops) {
+    if (q0 > p) { part(p, q0, o.y0, o.y1); sol(p, q0); } part(q0, q1, o.y0, v0); part(q0, q1, v1, o.y1); if (v0 > o.y0 + 0.45) sol(q0, q1); p = q1;
+    if (cas) { const id = newId(), k = 0.07, w = t + 0.05, bx = (m, v, L, hh) => ax ? box(m, v, c, L, hh, w, cas, { id }) : box(c, v, m, w, hh, L, cas, { id }); bx(q0 - k / 2, v0, k, v1 - v0 + k); bx(q1 + k / 2, v0, k, v1 - v0 + k); bx((q0 + q1) / 2, v1, q1 - q0, k); if (v0 > o.y0 + 0.45) bx((q0 + q1) / 2, v0 - k, q1 - q0 + 2 * k, k); }
+  }
+  if (a1 > p) { part(p, a1, o.y0, o.y1); sol(p, a1); }
+  return [ia, ib];
+}
+/* Hinged leaf, built around the hinge at the origin running along +x; the app swings it open when you walk up.
+   a0 is the closed yaw, a1 the open yaw (0 = leaf points east, PI/2 = north, PI = west, -PI/2 = south). */
+function door(x, y, z, a0, a1, w, h, kind, color, o) {
+  o = o || {}; const keep = cur, b = newBatch(); cur = b; const id = newId(), t = 0.05;
+  if (kind === 'glass') { for (const [bx, by, bw, bh] of [[0, 0, 0.09, h], [w - 0.09, 0, 0.09, h], [0.09, 0, w - 0.18, 0.12], [0.09, h - 0.09, w - 0.18, 0.09]]) box(bx + bw / 2, by, 0, bw, bh, t, color, { id }); box(w / 2, 0.12, 0, w - 0.18, h - 0.21, 0.02, C.glass, { night: C.lit, emit: 1 }); box(w - 0.16, h * 0.42, 0, 0.05, 0.4, 0.12, '#70777E', { id }); }
+  else { box(w / 2, 0, 0, w, h, t, color, { id }); const cols = o.cols || 2, rows = o.rows || 3, pw = (w - 0.1 * (cols + 1)) / cols, ph = (h - 0.2 - 0.1 * rows) / rows;
+    if (kind === 'port') { for (const s of [-1, 1]) addGeo(G.cyl(14), M(w / 2, h * 0.68, s * 0.03, 0.46, 0.02, 0.46, Math.PI / 2), '#BFE3F2'); box(w / 2, h * 0.38, 0, w - 0.2, 0.5, t + 0.02, o.panel || '#B9C0C6'); }
+    else if (kind === 'panel') for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) box(0.1 + i * (pw + 0.1) + pw / 2, 0.15 + j * (ph + 0.1), 0, pw, ph, t + 0.03, o.panel || color);
+    for (const s of [-1, 1]) box(w - 0.12, h * 0.45, s * 0.05, 0.07, 0.07, 0.07, o.knob || '#D9B24A', { id }); }
+  cur = keep; const d = { b, x, y, z, a0, a1, w, signs: [] }; DYN.doors.push(d); return d;
 }

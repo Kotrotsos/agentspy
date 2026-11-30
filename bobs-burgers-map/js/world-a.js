@@ -19,7 +19,7 @@ function walk(x0, z0, x1, z1, curb) { // paving slabs; every slab is its own par
 }
 
 function buildGround() {
-  box(35, -0.4, 0, 230, 0.4, 330, C.road);                         // asphalt everywhere east of the boardwalk
+  { const id = newId(); for (const [x0, z0, x1, z1] of [[-80, -165, -4, 165], [4, -165, 150, 165], [-4, -FZ, 4, 165], [-4, -165, 4, -FZ - BD]]) box((x0 + x1) / 2, -0.4, (z0 + z1) / 2, x1 - x0, 0.4, z1 - z0, C.road, { id }); } // asphalt, with a hole for the restaurant's basement
   box((XW + XE) / 2, 0, -FZ - BD - 2.25, XE - XW, 0.02, 4.5, '#5A5961'); // alley behind Bob's
   box((XW + XE) / 2, 0, FZ + BD + 2.25, XE - XW, 0.02, 4.5, '#5A5961');
   walk(-59.5, -FZ, 39.5, -RW, 's'); walk(-59.5, RW, 39.5, FZ, 'n');
@@ -33,8 +33,8 @@ function buildGround() {
   for (const x of [-30, -3, 24]) for (const z of [-RW + 0.25, RW - 0.25]) box(x, 0, z, 0.9, 0.014, 0.35, '#2F2E34');
 }
 
-function dashes(f, u0, u1, v0, v1, color, id, d) { // the show's sparse clapboard ticks
-  for (let v = v0 + 0.3; v < v1; v += 0.46) { let u = u0 + rr(0, 1.2); while (u < u1 - 0.4) { const w = Math.min(rr(0.3, 1.3), u1 - u); if (rnd() < 0.6) f.quad(u, v, w, 0.05, (d || 0) + 0.012, color, { id }); u += w + rr(0.4, 1.6); } }
+function dashes(f, u0, u1, v0, v1, color, id, d, skip) { // the show's sparse clapboard ticks; `skip` rects keep them off openings
+  for (let v = v0 + 0.3; v < v1; v += 0.46) { let u = u0 + rr(0, 1.2); while (u < u1 - 0.4) { const w = Math.min(rr(0.3, 1.3), u1 - u); if (rnd() < 0.6 && !(skip || []).some(r => u < r[2] && u + w > r[0] && v < r[3] && v + 0.05 > r[1])) f.quad(u, v, w, 0.05, (d || 0) + 0.012, color, { id }); u += w + rr(0.4, 1.6); } }
 }
 function roofJunk(f, W, H, D) { // vents, AC boxes, hatch
   const n = 2 + Math.floor(rnd() * 3);
@@ -79,32 +79,39 @@ function rowHouse(f, W, o) {
   return { H, wid };
 }
 
-/* ---------------- BOB'S BURGERS ---------------- */
+/* ---------------- BOB'S BURGERS: exterior dressing. The hollow shell and the rooms are in world-f.js / world-g.js ---------------- */
+const BOB = { F1: CURB, C1: 4.2, F2: 5.9, C2: 9.25, FB: -2.75, SX: 2.25, S0: -9.3, S1: -16.4, wid: 0 }; // floor and ceiling heights, stair wall, stair run
+const stairY = z => BOB.F1 + (BOB.S0 - z) * (BOB.F2 - BOB.F1) / (BOB.S0 - BOB.S1);
+function frameRect(f, u, v, w, h, hu, hv, hw, hh, d0, d1, color, o) { // slab with a rectangular hole
+  f.box(u, v, w, hv - v, d0, d1, color, o); f.box(u, hv + hh, w, v + h - hv - hh, d0, d1, color, o); f.box(u, hv, hu - u, hh, d0, d1, color, o); f.box(hu + hw, hv, u + w - hu - hw, hh, d0, d1, color, o);
+}
 function buildBobs() {
-  const f = Facade(-4, -FZ, 's'), Gr = C.bobG, Y = C.bobY;
-  const wid = f.body(8, 9.4, BD, Gr);
+  const f = Facade(-4, -FZ, 's'), Gr = C.bobG, Y = C.bobY, wid = BOB.wid = newId(), F1 = BOB.F1, DG = '#62AE2C';
   f.box(0, 9.4, 8, 1.3, -0.5, 0, Gr, { id: wid });                      // false front
   f.prism(0, 9.4, 8, 1.5, -BD, -0.5, Gr, { id: wid });                  // attic gable
   f.slabUV(-0.3, 9.33, 4, 10.98, 0.14, -BD - 0.3, -0.5, C.roof); f.slabUV(4, 10.98, 8.3, 9.33, 0.14, -BD - 0.3, -0.5, C.roof);
-  dashes(f, 0.1, 7.9, 0, 10.4, '#62AE2C', wid);
-  const fe = Facade(4, -FZ, 'e'), fw = Facade(-4, -FZ - BD, 'w'); dashes(fe, 0.2, BD - 0.2, 0.5, 9.2, '#62AE2C', wid); dashes(fw, 0.2, BD - 0.2, 0.5, 9.2, '#62AE2C', wid);
+  dashes(f, 0.1, 7.9, 0, 10.4, DG, wid, 0, [[0.3, 0, 1.8, 3.5], [1.95, 0.6, 6.05, 3.55], [6.2, 0, 7.6, 3.6], [0.4, 5.3, 3.9, 10.4], [4.4, 6, 7.6, 9.7]]);
+  const fe = Facade(4, -FZ, 'e'), fw = Facade(-4, -FZ - BD, 'w'); dashes(fe, 0.2, BD - 0.2, 0.5, 9.2, DG, wid); dashes(fw, 0.2, BD - 0.2, 0.5, 9.2, DG, wid);
   // cornices: full-width main cornice, taller one over the bay tower
   const cid = f.box(-0.5, 10.7, 9, 0.5, -0.5, 0.6, Y); f.box(-0.3, 10.45, 8.6, 0.25, 0, 0.35, Y, { id: cid });
   for (const u of [4.55, 5.35, 6.15, 6.95, 7.7]) f.box(u, 10.0, 0.2, 0.45, 0, 0.32, Y);
-  // bay window tower
-  const bid = f.box(0.6, 5.9, 3.1, 5.7, 0, 0.7, Y);
+  // bay window tower: hollow up to the apartment ceiling, so the living room gets its alcove
+  const bid = f.box(0.6, 9.25, 3.1, 2.35, 0, 0.7, Y), bo = { id: bid };
+  f.box(0.6, 5.9, 3.1, 1.05, 0.6, 0.7, Y, bo); f.box(0.6, 8.9, 3.1, 0.35, 0.6, 0.7, Y, bo);
+  for (const [u, w] of [[0.6, 0.56], [2.0, 0.36], [3.2, 0.5]]) f.box(u, 6.95, w, 1.95, 0.6, 0.7, Y, bo);
+  for (const u of [0.6, 3.6]) f.box(u, 5.9, 0.1, 3.35, 0, 0.6, Y, bo);
   f.box(0.45, 5.62, 3.4, 0.28, 0, 0.82, Y); f.box(0.9, 5.36, 2.5, 0.26, 0, 0.5, C.bobYd);
   f.box(0.3, 11.35, 3.7, 0.25, 0, 0.95, Y); f.box(0.1, 11.6, 4.1, 0.45, -0.3, 1.2, Y);
   for (const u of [0.72, 2.05, 3.38]) f.box(u, 10.95, 0.2, 0.4, 0.7, 0.98, Y);
   for (const u of [1.1, 2.3]) {
-    f.win(u + 0.06, 6.95, 0.84, 1.95, { d: 0.7, ft: 0, my: 1, fr: Y, out: 0.05, lit: true, glint: true });
+    glass(f, u + 0.06, 6.95, 0.84, 1.95, 0.65, true); f.box(u + 0.06, 7.9, 0.84, 0.06, 0.6, 0.7, Y, bo);
     f.box(u, 9.25, 0.96, 0.5, 0.7, 0.72, Gr); f.box(u, 9.95, 0.96, 0.28, 0.7, 0.72, Gr); f.box(u, 6.1, 0.96, 0.5, 0.7, 0.72, Gr);
-    for (let k = 0; k < 5; k++) f.box(u + 0.08 + k * 0.18, 10.42, 0.08, 0.22, 0.7, 0.72, C.bobYd, { id: bid });
+    for (let k = 0; k < 5; k++) f.box(u + 0.08 + k * 0.18, 10.42, 0.08, 0.22, 0.7, 0.72, C.bobYd, bo);
   }
-  // two narrow windows on the right
+  // two narrow windows on the right (Gene's room)
   for (const u of [4.56, 6.2]) {
-    f.box(u, 6.2, 1.24, 3.3, 0, 0.12, Y); f.box(u - 0.1, 9.5, 1.44, 0.16, 0, 0.3, Y); f.box(u - 0.08, 6.08, 1.4, 0.14, 0, 0.26, Y);
-    f.win(u + 0.24, 6.56, 0.76, 1.72, { d: 0.12, ft: 0, my: 1, fr: Y, out: 0.05, lit: true });
+    frameRect(f, u, 6.2, 1.24, 3.3, u + 0.24, 6.56, 0.76, 1.72, 0, 0.12, Y, { id: newId() }); f.box(u - 0.1, 9.5, 1.44, 0.16, 0, 0.3, Y); f.box(u - 0.08, 6.08, 1.4, 0.14, 0, 0.26, Y);
+    glass(f, u + 0.24, 6.56, 0.76, 1.72, 0.06); f.box(u + 0.24, 7.39, 0.76, 0.06, 0, 0.12, Y);
     f.box(u + 0.2, 8.6, 0.84, 0.4, 0.12, 0.14, Gr); for (let k = 0; k < 4; k++) f.box(u + 0.26 + k * 0.2, 9.12, 0.09, 0.22, 0.12, 0.14, C.bobYd);
     for (const k of [0.05, 1.05]) f.box(u + k, 5.86, 0.14, 0.24, 0, 0.2, Y);
   }
@@ -121,24 +128,21 @@ function buildBobs() {
     for (const p of parts) { x.font = `400 ${size * p[1]}px ${F.caps}`; x.strokeStyle = C.ink; x.lineWidth = size * 0.07; x.strokeText(p[0], cx, H * 0.5 + size * 0.36); x.fillStyle = C.signR; x.fillText(p[0], cx, H * 0.5 + size * 0.36); cx += x.measureText(p[0]).width; }
   }), { id: sid });
   for (const u of [1.9, 5.9]) { const l = newId(); f.box(u, 3.86, 0.3, 0.1, 0.2, 0.32, C.metal, { id: l }); for (const k of [-0.05, 0.25]) f.cyl(u + k + 0.05, 3.74, 0.34, 0.09, 0.16, '#D6D8DC', { seg: 8 }); }
-  // ground floor: glass restaurant door, picture window, the brown door up to the apartment
+  // ground floor: glass restaurant door, picture window, the brown door up to the apartment. All of them really open.
   const S = C.silver;
-  f.win(0.47, 0.18, 1.16, 2.42, { fr: S, ft: 0.12, lit: true, glint: true, litCol: '#FFF2B5' });
-  f.win(0.47, 2.84, 1.16, 0.5, { fr: S, ft: 0.12, lit: true });
-  f.box(0.35, 0, 1.4, 0.07, 0, 0.14, S); f.box(1.45, 1.25, 0.06, 0.36, 0.1, 0.17, '#70777E');
-  f.sign(0.72, 1.32, 0.56, 0.24, 0.05, mkTex(0.56, 0.24, (x, W, H) => { plate(x, W, H, '#FFFFFF', C.signR, H * 0.1); txt(x, 'OPEN', W / 2, H * 0.55, { size: H * 0.62, fill: C.signR, fam: F.ui, weight: 700 }); }), { glow: 0.9 });
-  f.win(2.12, 0.86, 3.76, 2.52, { fr: S, ft: 0.12, lit: true, glint: true, litCol: '#FFF2B5' });
-  f.box(1.95, 0.66, 4.1, 0.1, 0, 0.2, S);
-  f.door(6.35, 1.12, 2.92, C.doorBr, { fr: C.bobGd, panel: C.doorBrD, knob: '#D9B24A' });
-  f.win(6.4, 3.14, 1.02, 0.34, { fr: C.bobGd, ft: 0.07, lit: false });
+  f.win(0.47, F1, 1.16, 2.57, { fr: S, ft: 0.12, open: true }); f.win(0.47, 2.84, 1.16, 0.5, { fr: S, ft: 0.12, see: true });
+  const fd = door(-3.53, F1, -FZ - 0.06, 0, 1.45, 1.16, 2.55, 'glass', S);
+  fd.signs.push({ x: 0.3, y: 1.2, w: 0.56, h: 0.24, def: mkTex(0.56, 0.24, (x, W, H) => { plate(x, W, H, '#FFFFFF', C.signR, H * 0.1); txt(x, 'OPEN', W / 2, H * 0.55, { size: H * 0.62, fill: C.signR, fam: F.ui, weight: 700 }); }) });
+  f.win(2.12, 0.86, 3.76, 2.52, { fr: S, ft: 0.12, see: true, glint: true }); f.box(1.95, 0.66, 4.1, 0.1, 0, 0.2, S);
+  f.win(6.35, F1, 1.12, 2.77, { fr: C.bobGd, ft: 0.1, open: true }); f.box(6.25, 3.02, 1.32, 0.05, 0, 0.1, C.bobGd); f.win(6.4, 3.14, 1.02, 0.34, { fr: C.bobGd, ft: 0.07, see: true });
+  door(3.47, F1, -FZ - 0.06, Math.PI, Math.PI / 2 + 0.12, 1.12, 2.75, 'panel', C.doorBr, { panel: C.doorBrD });
   f.box(6.75, 0.4, 0.07, 0.3, 0, 0.1, C.metal);
-  for (const [u, w] of [[0.3, 1.5], [6.25, 1.32]]) f.box(u, 0, w, 0.05, 0.14, 0.5, '#A5A3AA'); // door sills on the pavement
   label("Bob's Burgers", 0, 13.2, -FZ, true, -11);
 
   // ---- back of the building, seen from the alley ----
-  const b = Facade(4, -FZ - BD, 'n'); dashes(b, 0.1, 7.9, 0, 10.6, '#62AE2C', wid);
-  b.door(0.95, 1.0, 2.25, C.doorBr, { fr: Y, panel: C.doorBrD, rows: 2, cols: 1 });
-  for (const u of [0.95, 5.55]) b.win(u, 6.3, 1.0, 2.1, { fr: Y, my: 1, sill: true, lit: u > 3 });
+  const b = Facade(4, -FZ - BD, 'n'); dashes(b, 0.1, 7.9, 0, 10.6, DG, wid, 0, [[0.8, 0, 2.1, 2.6], [0.8, 6.1, 2.1, 8.6], [5.4, 6.1, 6.7, 8.6]]);
+  b.win(0.95, F1, 1.0, 2.2, { fr: Y, ft: 0.1, open: true }); door(2.05, F1, -FZ - BD + 0.06, 0, -1.45, 1.0, 2.2, 'panel', C.doorBr, { panel: C.doorBrD, rows: 2, cols: 1 });
+  for (const u of [0.95, 5.55]) b.win(u, 6.3, 1.0, 2.1, { fr: Y, my: 1, sill: true, see: true });
   const bal = newId(); b.box(5.2, 5.55, 1.7, 0.12, 0, 0.9, Y, { id: bal });
   for (const u of [5.2, 6.84]) b.box(u, 5.67, 0.06, 0.8, 0.84, 0.9, Y, { id: bal }); b.box(5.2, 6.44, 1.7, 0.06, 0.84, 0.9, Y, { id: bal });
   for (let k = 1; k < 6; k++) b.box(5.2 + k * 0.27, 5.67, 0.04, 0.77, 0.84, 0.88, Y, { id: bal });
