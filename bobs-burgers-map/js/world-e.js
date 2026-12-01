@@ -6,7 +6,7 @@ function buildWorld() {
   buildGround(); buildTownGround();
   buildBobs(); buildBobsInside(); buildApartment(); buildBobsServices(); buildMorts(); buildStore(); buildNorthRow();
   buildPestos(); buildStationery(); buildBank(); buildHotel(); buildSouthRow();
-  buildWharf(); buildTownLots(); buildWharfRides(); buildWharfMovie(); buildLandmarks(); townTrees(); buildProps(); buildHorizon();
+  buildWharf(); buildTownLots(); buildWharfRides(); buildWharfMovie(); buildWharfLanes(); buildLandmarks(); townTrees(); buildProps(); buildHorizon();
   // the fourteen hand-built places of the core block, by their numbers on the town map
   for (const [n, x, s, top] of [[1, -50.5, -1, 15], [2, -41, -1, 12], [3, -32.5, -1, 12], [4, -23.6, -1, 12], [5, -12, -1, 14], [6, 0, -1, 12], [7, 10.3, -1, 15], [8, 31, -1, 12], [9, -49, 1, 22], [10, -38.5, 1, 12], [11, -23.5, 1, 14], [12, -12.5, 1, 10], [13, 0, 1, 10], [14, 12, 1, 12]])
     place(n, x, s * (FZ + 7), top, x, s * 3, s < 0 ? 0 : Math.PI);

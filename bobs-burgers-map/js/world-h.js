@@ -110,7 +110,7 @@ function buildTownLots() {
     let top;
     if (n && TOWN_CUSTOM[n]) top = TOWN_CUSTOM[n](L, rects, o);
     else if (under === GK.DECK && !n && L.cx < -70) { if ((Math.abs(wu(L.cz) - 750) < 14 && Math.abs(wv(L.cx) - 873) < 14) || hex === '56392a' || hex === '693b14') continue;   // the bandshell and the Horror House are built by hand
-      const c = stallCols[si % stallCols.length], nm = ['Arcade', 'Ring Toss', 'Balloon Darts', 'Prize Wheel'][si++ % 4]; wharfStall(L.f, L.W, L.D, c[0], c[1], nm, si + 1); top = 3.6; }
+      const c = stallCols[si % stallCols.length], nm = ['Balloon Darts', 'Prize Wheel', 'Duck Pond', 'Hoop Shot'][si++ % 4]; wharfStall(L.f, L.W, L.D, c[0], c[1], nm, si + 1); top = 3.6; }
     else if (kind === 'b' || BIGSPEC[n]) top = townBig(L, rects, Object.assign(o, { h: 6.5 + rnd() * 3 }, BIGSPEC[n]));
     else if (kind === 'h') top = townHouse(L, Object.assign(o, { tall: rnd() < 0.55, roof: hex ? mixc(wall, '#3B3B42', 0.6) : pick(['#6A4A44', '#55545C', '#7A5A4A', '#4F5A66']), wall: hex ? wall : pick(['#F1E7C9', '#D9E3EC', '#E9D2C0', '#DDE8D2', '#F2DDE4']) }));
     else top = townRow(L, Object.assign(o, { floors: TALLROW[n] || (rnd() < 0.3 ? 3 : 2), shop: !!n && !/House|Apartment|Apt/.test(name) || (!n && rnd() < 0.35) }));

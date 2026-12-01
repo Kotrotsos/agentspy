@@ -16,7 +16,7 @@ function carousel(x, z) { // after the series' aerial: red scalloped canopy over
   solid(x - 4.4, z - 4.4, x + 4.4, z + 4.4); return 8;
 }
 function coaster() { // the Scream-I-Cane, white timber, on the Pesto's side of the entrance as on the map and in the show
-  const s = siteM(212), z0 = Math.max(s.z0, 16), z1 = s.z1, x0 = s.x0 + 4, x1 = -86, P2 = (a, b, h) => new T.Vector3(x0 + (x1 - x0) * a, h, z0 + (z1 - z0) * b);
+  const s = siteM(212), z0 = Math.max(s.z0, 16), z1 = s.z1, x0 = s.x0 + 4, x1 = -92, P2 = (a, b, h) => new T.Vector3(x0 + (x1 - x0) * a, h, z0 + (z1 - z0) * b);
   const pts = [P2(0.9, 0.05, 5), P2(0.95, 0.5, 15), P2(0.88, 0.95, 6), P2(0.5, 0.98, 17), P2(0.1, 0.92, 9), P2(0.05, 0.5, 5), P2(0.3, 0.2, 12), P2(0.55, 0.45, 5), P2(0.7, 0.72, 10), P2(0.4, 0.7, 4), P2(0.25, 0.45, 8), P2(0.6, 0.12, 4)];
   const cv = new T.CatmullRomCurve3(pts, true, 'catmullrom', 0.5), N = 130, P = cv.getSpacedPoints(N), Wt = C.white, rid = newId(), sid = newId(); let prev = null;
   for (let i = 0; i < N; i++) { const a = P[i], b = P[i + 1], tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1, nx = -tz / l * 0.55, nz = tx / l * 0.55;
